@@ -4,19 +4,19 @@ import { StripCursorRefs } from "@/components/dev/strip-cursor-refs";
 import { Providers } from "@/components/providers";
 import { brand } from "@/lib/brand";
 import { infusions } from "@/lib/catalog";
-import { PRODUCTION_URL, resolveSiteUrl, site } from "@/lib/site";
+import { PRODUCTION_URL, site } from "@/lib/site";
 import "./globals.css";
 
-/** Stable for OG/metadata; JSON-LD below can still use the request host. */
+/** Canonical production origin for metadata, canonicals, and structured data. */
 const metadataOrigin = PRODUCTION_URL;
-const siteUrl = resolveSiteUrl();
+const homepageUrl = `${PRODUCTION_URL}/`;
 
 
-/** Self-hosted latin files — avoids next/font/google kit-URL build flake. */
+/** Self-hosted variable latin fonts — avoids next/font/google kit-URL build flake. */
 const display = localFont({
   src: [
-    { path: "./fonts/fraunces-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/fraunces-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/cormorant-garamond-latin.woff2", weight: "300 700", style: "normal" },
+    { path: "./fonts/cormorant-garamond-italic-latin.woff2", weight: "300 700", style: "italic" },
   ],
   variable: "--font-display",
   display: "swap",
@@ -24,20 +24,8 @@ const display = localFont({
   fallback: ["Georgia", "Times New Roman", "serif"],
 });
 
-const wordmark = localFont({
-  src: [{ path: "./fonts/cormorant-500.woff2", weight: "500", style: "normal" }],
-  variable: "--font-wordmark",
-  display: "swap",
-  adjustFontFallback: "Times New Roman",
-  fallback: ["Palatino", "Georgia", "serif"],
-});
-
 const sans = localFont({
-  src: [
-    { path: "./fonts/jakarta-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/jakarta-500.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/jakarta-600.woff2", weight: "600", style: "normal" },
-  ],
+  src: [{ path: "./fonts/jost-latin.woff2", weight: "300 700", style: "normal" }],
   variable: "--font-sans",
   display: "swap",
   adjustFontFallback: "Arial",
@@ -51,6 +39,16 @@ export const metadata: Metadata = {
     template: `%s · ${site.name}`,
   },
   description: site.description,
+  keywords: [
+    "The Vitamin Spot",
+    "thevitaminspot",
+    "TheVitaminSpot",
+    "The Vitamin Spot Abuja",
+    "vitamin packs Abuja",
+    "supplements Abuja",
+    "IV drips Abuja",
+    "IV therapy Abuja",
+  ],
   robots: {
     index: true,
     follow: true,
@@ -69,13 +67,11 @@ export const metadata: Metadata = {
     title: site.name,
     description: site.description,
   },
-  alternates: { canonical: "/" },
 };
 
-const organizationId = `${siteUrl}/#organization`;
-const websiteId = `${siteUrl}/#website`;
-const businessId = `${siteUrl}/#business`;
-const logoUrl = `${siteUrl}${brand.mark.src}`;
+const organizationId = `${PRODUCTION_URL}/#organization`;
+const businessId = `${PRODUCTION_URL}/#business`;
+const logoUrl = `${PRODUCTION_URL}${brand.mark.src}`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -84,11 +80,12 @@ const jsonLd = {
       "@type": "Organization",
       "@id": organizationId,
       name: site.name,
+      alternateName: ["thevitaminspot", "TheVitaminSpot", "The Vitamin Spot Abuja"],
       legalName: site.legalName,
-      url: site.url,
+      url: homepageUrl,
       logo: {
         "@type": "ImageObject",
-        "@id": `${site.url}/#logo`,
+        "@id": `${PRODUCTION_URL}/#logo`,
         url: logoUrl,
         contentUrl: logoUrl,
         width: brand.mark.width,
@@ -99,24 +96,16 @@ const jsonLd = {
       sameAs: [site.instagram],
     },
     {
-      "@type": "WebSite",
-      "@id": websiteId,
-      url: site.url,
-      name: site.name,
-      alternateName: ["The Vitamin Spot", site.legalName],
-      inLanguage: site.locale,
-      publisher: { "@id": organizationId },
-    },
-    {
       "@type": "HealthAndBeautyBusiness",
       "@id": businessId,
       name: site.name,
+      alternateName: ["thevitaminspot", "TheVitaminSpot", "The Vitamin Spot Abuja"],
       description: site.description,
       telephone: site.phone,
       email: site.email,
-      url: site.url,
-      image: `${site.url}${brand.logo.src}`,
-      logo: { "@id": `${site.url}/#logo` },
+      url: homepageUrl,
+      image: `${PRODUCTION_URL}${brand.logo.src}`,
+      logo: { "@id": `${PRODUCTION_URL}/#logo` },
       parentOrganization: { "@id": organizationId },
       sameAs: [site.instagram],
       hasMap: site.address.mapUrl,
@@ -136,7 +125,7 @@ const jsonLd = {
       description: drip.description,
       provider: { "@id": businessId },
       areaServed: site.address.city,
-      url: `${site.url}/infusions?drip=${drip.slug}`,
+      url: `${PRODUCTION_URL}/infusions?drip=${drip.slug}`,
     })),
   ],
 };
@@ -150,7 +139,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body
         suppressHydrationWarning
-        className={`${display.variable} ${wordmark.variable} ${sans.variable} bg-cream font-sans text-ink antialiased`}
+        className={`${display.variable} ${sans.variable} bg-cream font-sans text-ink antialiased`}
       >
         {process.env.NODE_ENV === "development" ? (
           <>

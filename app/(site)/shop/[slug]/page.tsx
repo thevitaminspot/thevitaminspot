@@ -20,6 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/shop/[slug]">) {
   return {
     title: product?.name ?? "Product",
     description: product?.tagline,
+    alternates: { canonical: `/shop/${slug}` },
   };
 }
 

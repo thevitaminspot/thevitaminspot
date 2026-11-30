@@ -9,7 +9,7 @@
   --color-ink: #08150f;
   --color-champagne: #e6d7b8;
   --font-display: var(--font-display);
-  --font-wordmark: var(--font-wordmark);
+  --font-wordmark: var(--font-display);
   --font-sans: var(--font-sans);
 }
 
@@ -27,7 +27,7 @@ body {
 
 strong,
 b {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 ::selection {
@@ -37,15 +37,17 @@ b {
 
 .font-display {
   font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
   font-optical-sizing: auto;
-  letter-spacing: -0.022em;
-  font-feature-settings: "kern" 1, "liga" 1;
+  letter-spacing: -0.015em;
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "kern" 1, "liga" 1, "lnum" 1;
 }
 
 .font-wordmark {
-  font-family: var(--font-wordmark), Palatino, "Palatino Linotype", Georgia, serif;
+  font-family: var(--font-display), Palatino, "Palatino Linotype", Georgia, serif;
   font-weight: 500;
-  letter-spacing: -0.015em;
+  letter-spacing: 0.01em;
   font-feature-settings: "kern" 1, "liga" 1;
 }
 
