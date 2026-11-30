@@ -1,32 +1,33 @@
 export const homeFaqs = [
   {
-    question: "Do you deliver the same day?",
+    question: "Do you offer same-day delivery in Abuja?",
     answer:
-      "Order before 3pm and we can get it to you the same day in Maitama, Wuse, Asokoro, Garki, Jabi, Guzape, and nearby. Cooler packs travel in a cooler bag.",
+      "Yes. Orders placed before 3pm qualify for same-day courier delivery across Maitama, Wuse, Asokoro, Garki, Jabi, Guzape, and neighbouring areas. Temperature-sensitive packs travel in insulated cooler bags.",
   },
   {
-    question: "What happens at a drip?",
+    question: "What happens during an IV drip session?",
     answer:
-      "A nurse checks in with you first. Then you sit while it runs — usually 45 minutes to an hour. Walk in when it suits you, or book a chair online.",
+      "A registered nurse checks in with you before preparing your infusion. You settle into a private chair for 45 to 75 minutes while the drip runs at an unhurried pace.",
   },
   {
-    question: "What’s in the packs?",
+    question: "What is inside each vitamin pack?",
     answer:
-      "Each pack is what it says on the box. Open the product page for ingredients and how to take it. Unsure? Ask us before you buy.",
+      "Every pack lists its complete ingredients, benefits, and daily routine right on its product page. If you would like guidance choosing a formula, message our concierge before ordering.",
   },
   {
-    question: "Can I just walk in?",
+    question: "Can I walk into the studio without a booking?",
     answer:
-      "Yes. The lounge is walk-in friendly. If you want a chair waiting, book a time or send a WhatsApp.",
+      "Walk-ins are always welcome at our Theodak Plaza studio in CBD. If you prefer a private chair ready on arrival, reserve a time online or message us on WhatsApp.",
   },
   {
-    question: "How do I pay?",
+    question: "How do payments and booking fees work?",
     answer:
-      "Online it’s card, transfer, or USSD through Paystack. In the shop we take transfer and POS.",
+      "Online orders and reservations accept card, bank transfer, or USSD via Paystack. In the studio we accept bank transfer and POS, and online booking fees are credited toward your infusion.",
   },
   {
-    question: "Can I ask before I buy?",
-    answer: "Yes. WhatsApp, call, or come into the shop and we’ll help you pick.",
+    question: "Can I speak with someone before buying or booking?",
+    answer:
+      "Of course. Reach out on WhatsApp, call the studio directly, or stop by in person and our team will help you select the right pack or infusion.",
   },
 ] as const;
 

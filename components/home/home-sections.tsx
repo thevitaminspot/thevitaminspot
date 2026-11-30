@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, Clock, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { formatNaira } from "@/lib/money";
@@ -18,9 +18,9 @@ export function ProductStories({ products }: { products: CatalogProduct[] }) {
         <Reveal>
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
             <div className="max-w-xl">
-              <p className="text-[11px] tracking-[0.22em] text-deep/65 uppercase">In the shop</p>
-              <h2 className="font-display mt-3 text-4xl leading-[1.05] text-deep md:text-5xl lg:text-6xl">
-                The packs.
+              <p className="text-[11px] tracking-[0.26em] text-deep/65 uppercase">In the shop</p>
+              <h2 className="font-display mt-3 text-5xl font-light leading-[1] text-deep md:text-6xl lg:text-[4.25rem]">
+                The <span className="italic">packs.</span>
               </h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-deep/70">
                 Take-home formulas you can open tonight. Each one below is a complete pack — open it
@@ -100,7 +100,7 @@ export function ProductStories({ products }: { products: CatalogProduct[] }) {
                       Pack {packIndex(index)}
                     </p>
 
-                    <h3 className="font-display mt-3 text-3xl leading-[1.05] text-deep md:text-4xl lg:text-[2.65rem]">
+                    <h3 className="font-display mt-3 text-4xl font-normal leading-[1.02] text-deep md:text-[2.75rem] lg:text-[3.1rem]">
                       {product.name}
                     </h3>
 
@@ -178,134 +178,178 @@ export function WalkIn({ drips = [] }: { drips?: CatalogInfusion[] }) {
   ).slice(0, 4);
 
   return (
-    <section className="hero-stage relative overflow-hidden px-5 py-20 text-cream md:px-8 md:py-28">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cream/15 to-transparent"
-        aria-hidden
-      />
+    <section
+      id="studio"
+      className="hero-stage relative overflow-hidden px-5 py-24 text-cream md:px-8 md:py-32"
+    >
+      <div className="hairline pointer-events-none absolute inset-x-0 top-0 h-px opacity-30" aria-hidden />
 
-      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-14">
-        <Reveal className="min-w-0 lg:col-span-6">
-          <p className="text-[11px] font-medium tracking-[0.22em] text-tint uppercase">
-            The Lounge · {site.address.area}, {site.address.city}
-          </p>
-          <h2 className="font-display mt-3 text-4xl leading-[1.03] text-cream text-balance md:text-5xl lg:text-[3.5rem]">
-            Come in for a drip.
-          </h2>
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-cream/80 text-pretty sm:text-base sm:leading-7">
-            Settle into a chair for about an hour while a nurse runs your infusion. Walk in when it
-            suits you, or reserve a slot online so everything is ready on arrival.
-          </p>
+      <div className="mx-auto max-w-6xl">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <Reveal className="min-w-0 lg:col-span-5">
+            <figure className="mx-auto max-w-md lg:mx-0 lg:max-w-none">
+              <div className="hero-arch relative aspect-[4/5] w-full overflow-hidden border border-champagne/20 bg-deep/40 shadow-[0_24px_60px_rgba(0,0,0,0.28)]">
+                <Image
+                  src="/images/lifestyle/lounge-booking.jpg"
+                  alt="Sunlit private IV infusion chair inside The Vitamin Spot studio in Abuja"
+                  fill
+                  sizes="(min-width: 1024px) 42vw, (min-width: 640px) 448px, 92vw"
+                  className="object-cover object-center"
+                />
+                <div
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-deep/80 via-deep/25 to-transparent"
+                  aria-hidden
+                />
+                <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3 border-t border-champagne/20 pt-3.5 text-[10px] tracking-[0.22em] text-champagne/90 uppercase">
+                  <span>The Studio · CBD</span>
+                  <span>Nurse-Led</span>
+                </div>
+              </div>
+            </figure>
+          </Reveal>
 
-          <ul className="mt-8 space-y-3.5 border-y border-cream/12 py-6 text-sm">
-            <li className="flex items-start gap-3">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-tint" strokeWidth={1.6} aria-hidden />
-              <span className="text-cream/85">
-                <a
-                  href={site.address.mapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline decoration-cream/25 underline-offset-4 transition hover:text-tint hover:decoration-tint"
-                >
-                  {site.address.line1}
-                </a>
-                <span className="text-cream/65"> · {site.address.area}</span>
-              </span>
-            </li>
-            <li className="flex items-start gap-3">
-              <Clock className="mt-0.5 size-4 shrink-0 text-tint" strokeWidth={1.6} aria-hidden />
-              <span className="text-cream/85">
-                45–75 minutes <span className="text-cream/65">· Nurse-led in-chair session</span>
-              </span>
-            </li>
-            <li className="flex items-start gap-3">
-              <CalendarCheck
-                className="mt-0.5 size-4 shrink-0 text-tint"
-                strokeWidth={1.6}
+          <Reveal delay={90} className="min-w-0 lg:col-span-7 lg:pl-4">
+            <p className="text-[11px] font-medium tracking-[0.26em] text-champagne uppercase">
+              The Studio · {site.address.area}, {site.address.city}
+            </p>
+            <h2 className="font-display mt-4 text-5xl font-light leading-[0.98] text-cream text-balance sm:text-6xl lg:text-[4.25rem]">
+              A quiet room <span className="italic text-champagne">for your infusion.</span>
+            </h2>
+            <p className="mt-5 max-w-lg text-sm leading-relaxed text-cream/80 text-pretty sm:text-[0.95rem] sm:leading-7">
+              Settle into a sunlit private chair for an unhurried hour while a registered nurse
+              prepares and oversees your drip. Walk in at your leisure, or reserve ahead so your
+              formula is waiting on arrival.
+            </p>
+
+            <dl className="mt-9 divide-y divide-champagne/15 border-y border-champagne/15 text-sm">
+              <div className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:items-baseline sm:gap-4">
+                <dt className="text-[10px] font-medium tracking-[0.24em] text-champagne/75 uppercase">
+                  Location
+                </dt>
+                <dd className="text-cream/90">
+                  <a
+                    href={site.address.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-baseline gap-1.5 underline decoration-champagne/30 underline-offset-4 transition hover:text-champagne hover:decoration-champagne"
+                  >
+                    <span>{site.address.line1}</span>
+                    <ArrowUpRight className="size-3.5 shrink-0 translate-y-0.5 text-champagne/75" strokeWidth={1.5} aria-hidden />
+                  </a>
+                  <span className="text-cream/60"> · {site.address.area}</span>
+                </dd>
+              </div>
+              <div className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:items-baseline sm:gap-4">
+                <dt className="text-[10px] font-medium tracking-[0.24em] text-champagne/75 uppercase">
+                  Session
+                </dt>
+                <dd className="text-cream/90">
+                  45–75 minutes <span className="text-cream/60">· Private in-chair care with a registered nurse</span>
+                </dd>
+              </div>
+              <div className="grid grid-cols-1 gap-1 py-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:items-baseline sm:gap-4">
+                <dt className="text-[10px] font-medium tracking-[0.24em] text-champagne/75 uppercase">
+                  Arrival
+                </dt>
+                <dd className="text-cream/90">
+                  Walk-ins welcome <span className="text-cream/60">· Or reserve a set time online</span>
+                </dd>
+              </div>
+            </dl>
+
+            <div className="mt-9 flex flex-wrap items-center gap-3.5">
+              <Button href="/infusions" variant="cream" className="min-h-12 px-7">
+                Reserve a Chair
+              </Button>
+              <a
+                href={whatsappHref("Hi The Vitamin Spot. I'd like to visit the studio for an IV drip.")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-champagne/35 px-6 py-3 text-[11px] font-medium tracking-[0.18em] text-cream uppercase transition duration-300 hover:border-cream hover:bg-cream hover:text-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream"
+              >
+                Message Concierge
+              </a>
+            </div>
+          </Reveal>
+        </div>
+
+        <Reveal delay={140} className="mt-20 border-t border-champagne/15 pt-14 md:mt-24 md:pt-16">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-[11px] font-medium tracking-[0.26em] text-champagne/80 uppercase">
+                In-Studio IV Menu
+              </p>
+              <h3 className="font-display mt-2 text-3xl font-light leading-tight text-cream sm:text-4xl">
+                Signature <span className="italic text-champagne">infusions.</span>
+              </h3>
+            </div>
+            <Link
+              href="/infusions"
+              className="group inline-flex shrink-0 items-center gap-2 text-[11px] font-medium tracking-[0.2em] text-champagne uppercase transition hover:text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream"
+            >
+              <span>View full menu {drips.length > 0 ? `(${drips.length})` : ""}</span>
+              <ArrowRight
+                className="size-3.5 transition-transform duration-300 group-hover:translate-x-1"
+                strokeWidth={1.5}
                 aria-hidden
               />
-              <span className="text-cream/85">
-                Walk-ins welcome <span className="text-cream/65">· Or book a set time online</span>
-              </span>
-            </li>
-          </ul>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button href="/infusions" variant="cream" className="min-h-11 sm:min-h-12">
-              Book a Drip
-            </Button>
-            <a
-              href={whatsappHref("Hi The Vitamin Spot. I want to come in for a drip.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-cream/35 px-6 py-3 text-[11px] font-medium tracking-[0.16em] text-cream uppercase transition hover:bg-cream hover:text-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream sm:min-h-12"
-            >
-              WhatsApp Us
-            </a>
+            </Link>
           </div>
-        </Reveal>
 
-        <Reveal delay={90} className="min-w-0 lg:col-span-6">
-          <div className="overflow-hidden rounded-2xl border border-cream/15 bg-white/[0.04] backdrop-blur-sm">
-            <div className="flex items-center justify-between gap-4 border-b border-cream/10 px-5 py-4 sm:px-6">
-              <p className="text-[11px] font-medium tracking-[0.2em] text-tint uppercase">
-                In-Lounge IV Menu
-              </p>
-              <Link
-                href="/infusions"
-                className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium tracking-[0.14em] text-cream/80 uppercase transition hover:text-tint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream"
-              >
-                See all {drips.length > 0 ? drips.length : ""}
-                <ArrowRight className="size-3.5" strokeWidth={1.6} aria-hidden />
-              </Link>
-            </div>
-
-            {featuredDrips.length > 0 ? (
-              <ul className="divide-y divide-cream/10">
-                {featuredDrips.map((drip) => (
-                  <li key={drip.id}>
-                    <Link
-                      href={`/infusions?drip=${drip.slug}`}
-                      className="group flex items-center justify-between gap-3 px-4 py-4 transition hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cream sm:gap-4 sm:px-6 sm:py-5"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-display text-xl leading-none text-cream sm:text-2xl">
+          {featuredDrips.length > 0 ? (
+            <ul className="mt-8 grid grid-cols-1 border-t border-champagne/15 md:grid-cols-2 md:gap-x-12">
+              {featuredDrips.map((drip, index) => (
+                <li key={drip.id} className="border-b border-champagne/15">
+                  <Link
+                    href={`/infusions?drip=${drip.slug}`}
+                    className="group flex items-start justify-between gap-5 py-6 transition duration-300 hover:px-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cream"
+                  >
+                    <div className="flex min-w-0 items-baseline gap-4">
+                      <span
+                        className="shrink-0 text-[11px] tracking-[0.18em] text-champagne/55 tabular-nums"
+                        aria-hidden
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                          <span className="font-display text-2xl font-normal leading-tight text-cream transition-colors group-hover:text-champagne sm:text-[1.75rem]">
                             {drip.name}
                           </span>
-                          <span className="rounded-full border border-cream/15 bg-cream/[0.06] px-2.5 py-0.5 text-[10px] font-medium tracking-[0.1em] text-cream/75 uppercase">
+                          <span className="text-[10px] tracking-[0.2em] text-champagne/65 uppercase">
                             {drip.durationMin} min
                           </span>
                         </div>
-                        <p className="mt-1.5 truncate text-xs leading-relaxed text-cream/70 sm:text-sm">
+                        <p className="mt-1.5 line-clamp-1 text-xs leading-relaxed text-cream/65 sm:text-sm">
                           {drip.tagline}
                         </p>
                       </div>
+                    </div>
 
-                      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-                        <span className="text-sm font-medium tabular-nums text-tint sm:text-base">
-                          {formatNaira(drip.price)}
-                        </span>
-                        <ArrowRight
-                          className="size-4 text-cream/50 transition group-hover:translate-x-0.5 group-hover:text-cream"
-                          strokeWidth={1.5}
-                          aria-hidden
-                        />
-                      </div>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div className="px-6 py-8 text-sm text-cream/75">
-                Walk in or message us on WhatsApp for today&apos;s infusion menu.
-              </div>
-            )}
-
-            <div className="border-t border-cream/10 bg-cream/[0.03] px-5 py-3.5 text-xs text-cream/70 sm:px-6">
-              Online reservations hold your chair with a booking fee applied toward your session.
+                    <div className="flex shrink-0 items-center gap-2.5 pt-1">
+                      <span className="font-display text-xl text-champagne tabular-nums sm:text-2xl">
+                        {formatNaira(drip.price)}
+                      </span>
+                      <ArrowUpRight
+                        className="size-4 text-champagne/45 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-champagne"
+                        strokeWidth={1.4}
+                        aria-hidden
+                      />
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="mt-8 border-y border-champagne/15 py-8 text-sm text-cream/75">
+              Walk in or message our concierge on WhatsApp for today&apos;s infusion menu.
             </div>
-          </div>
+          )}
+
+          <p className="mt-6 text-xs tracking-[0.04em] text-cream/55">
+            Online reservations hold your chair with a booking fee applied in full toward your
+            infusion.
+          </p>
         </Reveal>
       </div>
     </section>

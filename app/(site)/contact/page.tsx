@@ -3,7 +3,7 @@ import { ContactForm } from "@/components/contact/contact-form";
 import { site, whatsappHref } from "@/lib/site";
 
 export const metadata = {
-  title: "Contact The Vitamin Spot",
+  title: "Contact",
   description: `Visit, call, or write to The Vitamin Spot in Abuja. ${site.address.label}. WhatsApp, email, and walk-ins welcome.`,
   alternates: { canonical: "/contact" },
 };

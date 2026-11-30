@@ -9,6 +9,7 @@ export function GET() {
     "",
     "## About",
     site.description,
+    `Also known as: thevitaminspot (${site.instagramHandle}).`,
     "",
     "## Location",
     site.address.full,

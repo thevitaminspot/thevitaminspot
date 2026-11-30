@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { site } from "@/lib/site";
 
 export function Hero({
   packs,
@@ -13,11 +14,11 @@ export function Hero({
     <section className="hero-stage hero-viewport flex flex-col overflow-hidden text-cream 2xl:overflow-visible">
       <div className="mx-auto grid min-h-0 w-full max-w-6xl flex-1 grid-rows-[auto_minmax(0,1fr)] items-center gap-x-10 gap-y-[clamp(0.75rem,2vh,1.5rem)] px-5 py-[clamp(1rem,2.4vh,2rem)] md:px-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-1 lg:items-stretch">
         <div className="min-w-0 max-w-xl self-center">
-          <p className="animate-hero-in text-[11px] font-medium tracking-[0.22em] text-tint uppercase">
-            Abuja · Shop &amp; IV Lounge
+          <p className="animate-hero-in text-[11px] font-medium tracking-[0.26em] text-champagne uppercase">
+            {site.name} · {site.address.city}
           </p>
-          <h1 className="animate-hero-in hero-delay-1 font-display mt-2.5 text-[clamp(2.25rem,5.2vw,4.5rem)] leading-[1.02] tracking-[-0.025em] text-balance">
-            Daily vitamins &amp; IV drips.
+          <h1 className="animate-hero-in hero-delay-1 font-display mt-3 text-[clamp(2.85rem,6vw,5.25rem)] font-light leading-[0.96] tracking-[-0.015em] text-balance">
+            Daily vitamins <span className="italic text-champagne">&amp;</span> IV drips.
           </h1>
           <p className="animate-hero-in hero-delay-2 mt-3.5 max-w-md text-sm leading-relaxed text-cream/80 text-pretty sm:mt-4 sm:text-base sm:leading-7">
             Take-home packs delivered across Abuja — or visit our CBD lounge for a one-hour drip.
