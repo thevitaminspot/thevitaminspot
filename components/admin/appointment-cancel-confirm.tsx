@@ -68,7 +68,7 @@ export function AppointmentCancelConfirm({
             type="button"
             disabled={pending}
             onClick={close}
-            className={`rounded-xl border border-deep/15 px-4 py-2.5 text-[11px] tracking-[0.12em] text-deep uppercase transition hover:bg-cream/40 disabled:opacity-50 ${interactiveControl}`}
+            className={`rounded-full border border-deep/15 bg-ivory px-4 py-2.5 text-[11px] font-medium tracking-[0.12em] text-deep uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep/35 hover:bg-white active:scale-[0.97] disabled:opacity-50 ${interactiveControl}`}
           >
             Keep booking
           </button>
@@ -92,7 +92,7 @@ export function AppointmentCancelConfirm({
                 close();
               });
             }}
-            className={`rounded-xl bg-red-800 px-4 py-2.5 text-[11px] tracking-[0.12em] text-cream uppercase transition hover:bg-red-900 disabled:opacity-60 ${interactiveControl}`}
+            className={`rounded-full bg-red-800 px-5 py-2.5 text-[11px] font-medium tracking-[0.12em] text-cream uppercase transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-red-900 active:scale-[0.97] disabled:opacity-60 ${interactiveControl}`}
           >
             {pending ? "Cancelling…" : "Confirm cancellation"}
           </button>

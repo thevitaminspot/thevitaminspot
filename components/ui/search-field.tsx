@@ -6,11 +6,11 @@ import { interactiveControl } from "@/components/ui/form-styles";
 
 const variants = {
   storefront:
-    "rounded-2xl border border-deep/12 bg-white/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] focus-within:border-deep/28 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(11,44,33,0.07)]",
+    "rounded-full border border-deep/12 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] focus-within:border-deep/35 focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(11,44,33,0.06)]",
   admin:
-    "rounded-xl border border-deep/10 bg-white focus-within:border-deep/25 focus-within:shadow-[0_0_0_3px_rgba(11,44,33,0.05)]",
+    "rounded-full border border-deep/12 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] focus-within:border-deep/32 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(11,44,33,0.05)]",
   checkout:
-    "rounded-xl border border-deep/15 bg-cream/30 focus-within:border-deep/35 focus-within:bg-white",
+    "rounded-full border border-deep/14 bg-cream/45 focus-within:border-deep/35 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(11,44,33,0.06)]",
 } as const;
 
 export function SearchField({

@@ -13,7 +13,7 @@ export const prefetch = "force-disabled";
 function SignUpFallback() {
   return (
     <div
-      className="h-80 w-full max-w-sm animate-pulse rounded-2xl border border-deep/10 bg-white/70"
+      className="h-80 w-full max-w-sm animate-pulse rounded-2xl border border-deep/10 bg-ivory"
       aria-hidden
     />
   );
@@ -59,7 +59,7 @@ export default function SignUpPage() {
           </Suspense>
         </div>
 
-        <div className="rounded-2xl border border-deep/10 bg-white p-4 text-center text-xs text-deep/70">
+        <div className="rounded-2xl border border-deep/10 bg-ivory p-4 text-center text-xs text-deep/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
           <p className="font-medium text-deep">Prefer not to create an account?</p>
           <p className="mt-1 text-deep/60">
             You can still buy a pack or book a drip without one.

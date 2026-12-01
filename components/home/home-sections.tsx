@@ -156,9 +156,15 @@ export function ProductStories({ products }: { products: CatalogProduct[] }) {
                       </div>
                       <Link
                         href={`/shop/${product.slug}`}
-                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-deep px-5 py-3.5 text-[11px] font-medium tracking-[0.16em] text-cream uppercase transition hover:bg-deep-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep"
+                        className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-deep bg-deep px-5 py-3 text-[11px] font-medium tracking-[0.16em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_20px_-10px_rgba(11,44,33,0.45)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep"
                       >
-                        See this pack
+                        <span>See this pack</span>
+                        <span
+                          className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-cream/15 text-[11px] transition-transform duration-200 group-hover:translate-x-0.5"
+                          aria-hidden
+                        >
+                          →
+                        </span>
                       </Link>
                     </div>
                   </div>
@@ -265,7 +271,7 @@ export function WalkIn({ drips = [] }: { drips?: CatalogInfusion[] }) {
                 href={whatsappHref("Hi The Vitamin Spot. I'd like to visit the studio for an IV drip.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-champagne/35 px-6 py-3 text-[11px] font-medium tracking-[0.18em] text-cream uppercase transition duration-300 hover:border-cream hover:bg-cream hover:text-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream"
+                className="inline-flex min-h-12 items-center justify-center rounded-full border border-champagne/35 bg-white/[0.04] px-6 py-3 text-[11px] font-medium tracking-[0.18em] text-cream uppercase backdrop-blur-xs transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:border-cream hover:bg-cream hover:text-deep active:translate-y-0 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream"
               >
                 Message Concierge
               </a>

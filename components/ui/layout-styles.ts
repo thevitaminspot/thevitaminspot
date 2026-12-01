@@ -8,10 +8,11 @@ export const pageNarrow = "mx-auto max-w-xl";
 export const pageAuth = "mx-auto max-w-lg";
 
 export const surface =
-  "rounded-2xl border border-deep/10 bg-white";
+  "rounded-2xl border border-deep/10 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_32px_-24px_rgba(11,44,33,0.16)]";
 export const surfacePad = "p-5 sm:p-6";
 export const surfaceCard = `${surface} ${surfacePad}`;
-export const surfaceMuted = "rounded-2xl border border-deep/10 bg-cream/40";
+export const surfaceMuted =
+  "rounded-2xl border border-deep/10 bg-parchment/55";
 
 export const stack = "space-y-6";
 export const stackTight = "space-y-4";

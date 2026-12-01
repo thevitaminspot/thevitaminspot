@@ -32,7 +32,7 @@ export function PaystackHandoff({
       aria-live="polite"
       aria-busy="true"
     >
-      <div className="w-full max-w-sm rounded-2xl border border-deep/10 bg-white px-5 py-8 text-center shadow-sm sm:px-8">
+      <div className="w-full max-w-sm rounded-3xl border border-deep/10 bg-ivory px-5 py-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_24px_60px_-20px_rgba(11,44,33,0.2)] sm:px-8">
         <span className="mx-auto block size-9 animate-spin rounded-full border-2 border-deep/15 border-t-deep" />
         <p className="mt-5 font-display text-2xl text-deep">{title}</p>
         <p className="mt-2 text-sm leading-relaxed text-deep/65">{detail}</p>

@@ -3,6 +3,7 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { submitContact } from "@/actions/contact";
 import {
+  formButtonSecondary,
   formControl,
   formLabel,
   formSubmit,
@@ -62,7 +63,7 @@ export function ContactForm() {
           <button
             type="button"
             onClick={() => setSent(false)}
-            className="mt-6 text-[11px] tracking-[0.16em] text-deep uppercase underline"
+            className={`${formButtonSecondary} mt-6`}
           >
             Send another
           </button>

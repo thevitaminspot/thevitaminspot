@@ -21,7 +21,7 @@ export function AccountSignInPrompt({
           Create account
         </Link>
       </div>
-      <div className="mt-12 rounded-2xl border border-deep/10 bg-white/60 p-4 text-xs text-deep/65">
+      <div className="mt-12 rounded-2xl border border-deep/10 bg-ivory p-5 text-xs text-deep/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
         <p className="font-medium text-deep">Checking out or booking as a guest?</p>
         <p className="mt-1">You don&apos;t need an account to buy a pack or book a drip.</p>
         <div className="mt-3 flex items-center justify-center gap-3 font-medium text-deep">
@@ -53,7 +53,7 @@ export function AccountLoadingFallback({ title }: { title: string }) {
         </div>
       </div>
 
-      <div className="mt-10 overflow-hidden rounded-2xl border border-deep/10 bg-white">
+      <div className="mt-10 overflow-hidden rounded-2xl border border-deep/10 bg-ivory">
         <div className="border-b border-deep/10 bg-cream/40 px-5 py-3">
           <div className="flex gap-8">
             <div className="h-3 w-16 animate-pulse rounded bg-deep/10" />

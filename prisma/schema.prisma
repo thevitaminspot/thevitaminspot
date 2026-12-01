@@ -271,3 +271,67 @@ model ContactMessage {
 
   @@index([createdAt])
 }
+
+enum MailDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum MailFolder {
+  INBOX
+  SENT
+  DRAFTS
+  ARCHIVE
+  TRASH
+}
+
+model Mailbox {
+  id          String              @id @default(cuid())
+  localPart   String              @unique
+  label       String?
+  createdAt   DateTime            @default(now())
+  assignments MailboxAssignment[]
+}
+
+model MailboxAssignment {
+  id        String   @id @default(cuid())
+  localPart String
+  userEmail String
+  createdAt DateTime @default(now())
+  mailbox   Mailbox  @relation(fields: [localPart], references: [localPart], onDelete: Cascade)
+
+  @@unique([localPart, userEmail])
+  @@index([userEmail])
+}
+
+model MailMessage {
+  id             String        @id @default(cuid())
+  mailbox        String
+  direction      MailDirection
+  folder         MailFolder    @default(INBOX)
+  starred        Boolean       @default(false)
+  resendId       String?       @unique
+  messageId      String?
+  threadKey      String
+  fromAddress    String
+  toAddresses    String[]
+  ccAddresses    String[]      @default([])
+  bccAddresses   String[]      @default([])
+  subject        String
+  snippet        String?
+  textBody       String?
+  htmlBody       String?
+  hasAttachments Boolean       @default(false)
+  attachments    Json?
+  rawHeaders     Json?
+  readAt         DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @default(now()) @updatedAt
+
+  @@index([mailbox, folder, updatedAt])
+  @@index([mailbox, folder, createdAt])
+  @@index([mailbox, folder, readAt])
+  @@index([threadKey, createdAt])
+  @@index([messageId])
+  @@index([folder, updatedAt])
+}

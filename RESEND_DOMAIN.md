@@ -47,3 +47,17 @@ npm run email:test
 ```
 
 Or place a test order — the customer should receive mail from `hello@thevitaminspotltd.com`. Replies go to `thevitaminspotltd@gmail.com`.
+
+## 6. Custom-Domain Webmail (`/mail` & `/mail/manage`)
+
+You can receive and reply to mail on `@thevitaminspotltd.com` (e.g. `hello@`, `orders@`, `bookings@`, `info@`, `admin@`) directly inside the app at `/mail` with zero per-seat workspace cost:
+
+1. **Enable Receiving in Resend**: In Resend → **Domains → `thevitaminspotltd.com`**, enable **Receiving** and add the inbound MX record Resend provides at your DNS registrar.
+2. **Add Webhook**: In Resend → **Webhooks → Add Webhook**:
+   - Endpoint URL: `https://www.thevitaminspotltd.com/api/webhooks/resend`
+   - Events: select **`email.received`** (and optionally `email.sent` — keep `opened`/`clicked`/`delivered` unchecked to avoid unnecessary serverless invocations).
+   - Copy the signing secret (`whsec_...`) and set **`RESEND_WEBHOOK_SECRET`** in Vercel Production environment variables (and `.env` locally).
+3. **Run DB Migration**: Apply the Prisma migration (`npx prisma migrate deploy`) to create the `Mailbox`, `MailboxAssignment`, and `MailMessage` tables.
+4. **Access**:
+   - Admins sign in via Clerk and open **`/mail`** (or click **Webmail** in the Admin sidebar) and manage team mailboxes at **`/mail/manage`**.
+   - Team members assigned an inbox at `/mail/manage` sign in via Clerk and only see their assigned `@thevitaminspotltd.com` mailbox(es).

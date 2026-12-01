@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Check, Plus } from "lucide-react";
 import { formatNaira } from "@/lib/money";
 import type { CatalogProduct } from "@/lib/catalog";
 import { useCartStore } from "@/stores/cart-store";
@@ -37,7 +38,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
     });
     setJustAdded(true);
     if (addedTimerRef.current) window.clearTimeout(addedTimerRef.current);
-    addedTimerRef.current = window.setTimeout(() => setJustAdded(false), 1400);
+    addedTimerRef.current = window.setTimeout(() => setJustAdded(false), 1500);
   }
 
   return (
@@ -45,9 +46,9 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
       onPointerEnter={(event) => {
         if (hover && event.pointerType === "mouse") setLoadHover(true);
       }}
-      className={`group ${surface} flex h-full flex-col overflow-hidden shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] transition duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-deep/20 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_28px_rgba(11,44,33,0.08)]`}
+      className={`group ${surface} flex h-full flex-col overflow-hidden rounded-3xl shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-deep/18 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_20px_40px_-16px_rgba(11,44,33,0.14)]`}
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-tint/30">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-tint/25">
         <Link href={`/shop/${product.slug}`} className="block size-full">
           {photo ? (
             <Image
@@ -56,7 +57,7 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
               width={800}
               height={1000}
               sizes="(min-width: 1280px) 360px, (min-width: 1024px) 31vw, (min-width: 640px) 48vw, 96vw"
-              className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+              className="size-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045]"
             />
           ) : (
             <div className="size-full bg-tint/60" />
@@ -70,49 +71,51 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
               height={1000}
               sizes="(min-width: 1280px) 360px, (min-width: 1024px) 31vw, (min-width: 640px) 48vw, 96vw"
               loading="lazy"
-              className="absolute inset-0 size-full object-cover opacity-0 transition duration-500 group-hover:opacity-100"
+              className="absolute inset-0 size-full object-cover opacity-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:opacity-100"
             />
           ) : null}
         </Link>
 
-        {/* Badges */}
-        <div className="pointer-events-none absolute top-3 left-3 flex flex-col gap-1.5">
+        {/* Frosted luxury badges */}
+        <div className="pointer-events-none absolute top-3.5 left-3.5 flex flex-col gap-1.5">
           {isOutOfStock ? (
-            <span className="rounded-full bg-deep px-2.5 py-1 text-[10px] font-semibold tracking-wider text-cream uppercase">
+            <span className="rounded-full bg-deep/90 px-3 py-1 text-[10px] font-medium tracking-[0.14em] text-cream uppercase backdrop-blur-md">
               Sold out
             </span>
           ) : isLowStock ? (
-            <span className="rounded-full bg-amber-800 px-2.5 py-1 text-[10px] font-semibold tracking-wider text-white uppercase">
+            <span className="rounded-full bg-amber-900/90 px-3 py-1 text-[10px] font-medium tracking-[0.14em] text-white uppercase backdrop-blur-md">
               {`Only ${product.stock} Left`}
             </span>
           ) : null}
 
           {hasDiscount && !isOutOfStock ? (
-            <span className="rounded-full bg-sage px-2.5 py-1 text-[10px] font-semibold tracking-wider text-deep uppercase">
+            <span className="rounded-full bg-cream/90 px-3 py-1 text-[10px] font-medium tracking-[0.14em] text-deep uppercase shadow-xs backdrop-blur-md">
               Special Offer
             </span>
           ) : null}
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-5 sm:p-6">
         <div className="min-w-0 flex-1">
           <Link
             href={`/shop/${product.slug}`}
-            className="font-display block text-xl leading-snug text-deep transition hover:text-deep-hover md:text-2xl"
+            className="font-display block text-[1.4rem] leading-snug text-deep transition-colors hover:text-deep-hover md:text-[1.55rem]"
           >
             {product.name}
           </Link>
-          <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-deep/70">
+          <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-deep/65">
             {product.tagline}
           </p>
         </div>
 
-        <div className="mt-5 flex items-end justify-between gap-3 border-t border-deep/8 pt-4">
+        <div className="mt-5 flex items-center justify-between gap-3 border-t border-deep/8 pt-4">
           <div className="flex items-baseline gap-2">
-            <p className="font-display text-lg text-deep md:text-xl">{formatNaira(product.price)}</p>
+            <p className="font-display text-xl tabular-nums text-deep md:text-[1.35rem]">
+              {formatNaira(product.price)}
+            </p>
             {hasDiscount ? (
-              <p className="text-xs text-deep/60 line-through">
+              <p className="text-xs tabular-nums text-deep/45 line-through">
                 {formatNaira(product.compareAtPrice!)}
               </p>
             ) : null}
@@ -122,15 +125,27 @@ export function ProductCard({ product }: { product: CatalogProduct }) {
             type="button"
             disabled={isOutOfStock}
             onClick={handleAdd}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-[11px] font-medium tracking-wider uppercase transition duration-200 active:scale-[0.96] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep ${
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 py-2 text-[11px] font-medium tracking-[0.14em] uppercase transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.95] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep ${
               isOutOfStock
-                ? "cursor-not-allowed bg-deep/5 text-deep/45"
+                ? "cursor-not-allowed border border-deep/10 bg-deep/5 text-deep/40"
                 : justAdded
-                  ? "bg-sage text-deep"
-                  : "border border-deep/20 bg-cream/50 text-deep hover:bg-deep hover:text-cream"
+                  ? "border border-sage bg-sage text-deep shadow-[0_6px_16px_-6px_rgba(139,165,117,0.65)]"
+                  : "border border-deep/18 bg-cream/60 text-deep hover:border-deep hover:bg-deep hover:text-cream"
             }`}
           >
-            {justAdded ? <span>Added</span> : isOutOfStock ? <span>Sold out</span> : <span>Add</span>}
+            {justAdded ? (
+              <>
+                <Check className="size-3.5" strokeWidth={2.2} aria-hidden />
+                <span>Added</span>
+              </>
+            ) : isOutOfStock ? (
+              <span>Sold out</span>
+            ) : (
+              <>
+                <Plus className="size-3.5" strokeWidth={2} aria-hidden />
+                <span>Add</span>
+              </>
+            )}
           </button>
         </div>
       </div>

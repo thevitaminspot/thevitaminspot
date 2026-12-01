@@ -41,7 +41,7 @@ export function Faq() {
                 href={whatsappHref("Hi The Vitamin Spot. I have a question before visiting.")}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-deep px-6 py-3 text-[11px] font-medium tracking-[0.18em] text-cream uppercase transition duration-300 hover:bg-deep-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-deep bg-deep px-6 py-3 text-[11px] font-medium tracking-[0.18em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_20px_-10px_rgba(11,44,33,0.42)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep"
               >
                 <span>Message Concierge</span>
                 <ArrowUpRight className="size-3.5" strokeWidth={1.6} aria-hidden />

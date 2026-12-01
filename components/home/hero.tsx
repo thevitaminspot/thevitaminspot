@@ -29,7 +29,7 @@ export function Hero({
             </Button>
             <Link
               href="/infusions"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-cream/35 px-5 py-3 text-[11px] font-medium tracking-[0.16em] text-cream uppercase transition hover:bg-cream hover:text-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream sm:min-h-12 sm:px-6 sm:py-3.5"
+              className="inline-flex min-h-11 items-center justify-center rounded-full border border-cream/35 bg-white/[0.04] px-5 py-3 text-[11px] font-medium tracking-[0.16em] text-cream uppercase backdrop-blur-xs transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:border-cream hover:bg-cream hover:text-deep active:translate-y-0 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cream sm:min-h-12 sm:px-6 sm:py-3.5"
             >
               Book a Drip
             </Link>

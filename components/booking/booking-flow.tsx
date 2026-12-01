@@ -155,16 +155,16 @@ function ServiceList({
                 role="option"
                 aria-selected={active}
                 onClick={() => onChoose(item.slug)}
-                className={`w-full rounded-xl border p-4 text-left transition ${
+                className={`w-full rounded-2xl border p-4 text-left transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.99] ${
                   active
-                    ? "border-deep/25 bg-tint/45 shadow-sm ring-1 ring-deep/10"
-                    : "border-deep/10 bg-cream/15 hover:border-deep/20 hover:bg-cream/35"
+                    ? "border-deep/30 bg-tint/45 shadow-[0_10px_24px_-18px_rgba(11,44,33,0.35)] ring-1 ring-deep/10"
+                    : "border-deep/10 bg-cream/40 hover:border-deep/22 hover:bg-cream/70"
                 }`}
               >
                 <div className="flex items-start gap-3">
                   <span
                     className={`mt-1.5 flex size-[18px] shrink-0 items-center justify-center rounded-full border-2 transition ${
-                      active ? "border-deep bg-deep" : "border-deep/25 bg-white"
+                      active ? "border-deep bg-deep" : "border-deep/25 bg-ivory"
                     }`}
                     aria-hidden
                   >
@@ -187,7 +187,7 @@ function ServiceList({
                 </div>
               </button>
               {active ? (
-                <div className="mt-2 rounded-xl border border-deep/10 bg-cream/30 px-4 py-4 sm:px-5">
+                <div className="mt-2 rounded-2xl border border-deep/10 bg-cream/55 px-4 py-4 sm:px-5">
                   <DripDetails item={item} />
                 </div>
               ) : null}
@@ -353,9 +353,9 @@ export function BookingFlow({
             <button
               type="button"
               onClick={back}
-              className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-deep/70 hover:text-deep"
+              className="mb-4 inline-flex items-center gap-1 rounded-full border border-deep/12 bg-ivory px-3.5 py-1.5 text-xs font-medium text-deep/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97]"
             >
-              <ChevronLeft className="size-4" aria-hidden />
+              <ChevronLeft className="size-3.5" aria-hidden />
               Back
             </button>
           ) : null}
@@ -396,16 +396,16 @@ export function BookingFlow({
                 ) : slots.length === 0 ? (
                   <p className="mt-2 text-sm text-deep/65">No availability. Try another date.</p>
                 ) : (
-                  <div className="mt-2 grid grid-cols-2 gap-2">
+                  <div className="mt-2.5 grid grid-cols-2 gap-2.5">
                     {slots.map((item) => (
                       <button
                         key={item.start}
                         type="button"
                         onClick={() => setSlot(item)}
-                        className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                        className={`rounded-full border px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] ${
                           slot?.start === item.start
-                            ? "bg-deep text-cream"
-                            : "bg-deep/[0.06] text-deep hover:bg-deep/10"
+                            ? "border-deep bg-deep text-cream shadow-[0_8px_18px_-10px_rgba(11,44,33,0.45)]"
+                            : "border-deep/12 bg-cream/55 text-deep hover:border-deep/30 hover:bg-white"
                         }`}
                       >
                         {item.label}
@@ -539,7 +539,7 @@ export function BookingFlow({
             </button>
           ) : drip && slot ? (
             <>
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-deep/10 bg-cream/20 px-4 py-3 text-sm text-deep/75">
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-deep/10 bg-ivory px-4 py-3.5 text-sm text-deep/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
                 <input
                   type="checkbox"
                   checked={policyAcknowledged}

@@ -8,21 +8,23 @@ type ProxyHandler = (
 
 const isAdminPage = createRouteMatcher(["/admin(.*)"]);
 const isAdminApi = createRouteMatcher(["/api/admin(.*)"]);
+const isMailPage = createRouteMatcher(["/mail(.*)"]);
+const isMailApi = createRouteMatcher(["/api/mail(.*)"]);
 
 let clerkHandler: ProxyHandler | null = null;
 
 function getClerkHandler(): ProxyHandler {
   if (!clerkHandler) {
-    // Defense-in-depth at the proxy layer; pages, actions, and API routes still enforce admin role.
+    // Defense-in-depth at the proxy layer; pages, actions, and API routes still enforce roles/mailboxes.
     clerkHandler = clerkMiddleware(async (auth, req) => {
-      if (isAdminApi(req)) {
+      if (isAdminApi(req) || isMailApi(req)) {
         const { userId } = await auth();
         if (!userId) {
           return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
         }
         return;
       }
-      if (isAdminPage(req)) {
+      if (isAdminPage(req) || isMailPage(req)) {
         await auth.protect();
       }
     }) as ProxyHandler;

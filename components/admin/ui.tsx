@@ -41,7 +41,7 @@ export function AdminFormPanel({
 }) {
   return (
     <div
-      className={`scroll-mt-24 rounded-2xl border border-deep/15 bg-white p-6 ${className}`}
+      className={`scroll-mt-24 rounded-2xl border border-deep/12 bg-ivory p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_32px_-24px_rgba(11,44,33,0.16)] ${className}`}
     >
       <div className="mb-4 flex items-start justify-between gap-4 border-b border-deep/10 pb-3">
         <div className="min-w-0">
@@ -51,7 +51,7 @@ export function AdminFormPanel({
         <button
           type="button"
           onClick={onCancel}
-          className={`shrink-0 rounded-lg border border-deep/15 px-3 py-1.5 text-xs font-medium tracking-[0.08em] text-deep uppercase transition hover:bg-tint ${interactiveControl}`}
+          className={`shrink-0 rounded-full border border-deep/15 bg-ivory px-3.5 py-1.5 text-[11px] font-medium tracking-[0.12em] text-deep uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep/35 hover:bg-white active:scale-[0.97] ${interactiveControl}`}
         >
           Cancel
         </button>
@@ -110,10 +110,10 @@ export function AdminSummaryStrip({
       {items.map((item) => (
         <div
           key={item.label}
-          className={`rounded-2xl border px-4 py-3.5 ${
+          className={`rounded-2xl border px-4 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] ${
             item.tone === "attention"
-              ? "border-amber-200/80 bg-amber-50/70"
-              : "border-deep/10 bg-white"
+              ? "border-amber-200/80 bg-amber-50/75"
+              : "border-deep/10 bg-ivory"
           }`}
         >
           <p className="text-[10px] tracking-[0.16em] text-deep/65 uppercase">{item.label}</p>
@@ -138,7 +138,7 @@ export function AdminQuickAction({
   return (
     <Link
       href={href}
-      className={`inline-flex items-center rounded-full border border-deep/12 bg-white px-4 py-2 text-[11px] tracking-[0.1em] text-deep/70 uppercase transition hover:border-sage/50 hover:bg-cream/40 hover:text-deep ${interactiveControl}`}
+      className={`inline-flex items-center rounded-full border border-deep/14 bg-ivory px-4 py-2 text-[11px] font-medium tracking-[0.12em] text-deep/75 uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:border-deep/35 hover:bg-white hover:text-deep active:translate-y-0 active:scale-[0.97] ${interactiveControl}`}
     >
       {children}
     </Link>
@@ -156,7 +156,8 @@ export function AdminStatCard({
   value: string;
   hint?: string;
 }) {
-  const className = "block rounded-2xl border border-deep/10 bg-white p-5 transition hover:border-deep/20";
+  const className =
+    "block rounded-2xl border border-deep/10 bg-ivory p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_28px_-22px_rgba(11,44,33,0.16)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[1px] hover:border-deep/22 hover:bg-white/95";
   const body = (
     <>
       <span className="text-[11px] tracking-[0.16em] text-deep/65 uppercase">{label}</span>
@@ -213,7 +214,7 @@ export function AdminPanel({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-deep/10 bg-white ${clip ? "overflow-hidden" : "overflow-visible"} ${className}`}
+      className={`rounded-2xl border border-deep/10 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_32px_-24px_rgba(11,44,33,0.15)] ${clip ? "overflow-hidden" : "overflow-visible"} ${className}`}
     >
       {children}
     </div>
@@ -256,7 +257,7 @@ export function AdminDetailCard({
 }) {
   return (
     <section
-      className={`min-w-0 rounded-2xl border border-deep/10 bg-white p-5 sm:p-6 ${className}`}
+      className={`min-w-0 rounded-2xl border border-deep/10 bg-ivory p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_32px_-24px_rgba(11,44,33,0.15)] sm:p-6 ${className}`}
     >
       <div className="flex items-center gap-2">
         {icon ? <span className="text-sage">{icon}</span> : null}
@@ -343,7 +344,7 @@ export function AdminStatusBadge({ status, label }: { status: string; label?: st
   return (
     <span
       className={`inline-flex rounded-full px-2.5 py-1 text-[10px] tracking-[0.12em] uppercase ring-1 ring-inset ${
-        statusTone[status] ?? "bg-white text-deep/60 ring-deep/10"
+        statusTone[status] ?? "bg-ivory text-deep/60 ring-deep/10"
       }`}
     >
       {label ?? status.replaceAll("_", " ")}
@@ -361,7 +362,7 @@ export function AdminFilterTabs({
   onChange: (id: string) => void;
 }) {
   return (
-    <div className="mb-4 flex gap-1 overflow-x-auto border-b border-deep/10">
+    <div className="mb-5 flex flex-wrap items-center gap-2">
       {tabs.map((tab) => {
         const active = tab.id === value;
         const attention = tab.tone === "attention" && tab.count > 0;
@@ -370,26 +371,24 @@ export function AdminFilterTabs({
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`shrink-0 border-b-2 px-3 py-2.5 text-sm transition ${interactiveControl} ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] ${interactiveControl} ${
               active
                 ? attention
-                  ? "border-amber-600 font-medium text-amber-900"
-                  : "border-deep font-medium text-deep"
+                  ? "border-amber-700 bg-amber-700 text-cream shadow-[0_6px_16px_-10px_rgba(180,83,9,0.5)]"
+                  : "border-deep bg-deep text-cream shadow-[0_6px_16px_-10px_rgba(11,44,33,0.45)]"
                 : attention
-                  ? "border-transparent text-amber-800/80 hover:text-amber-900"
-                  : "border-transparent text-deep/50 hover:text-deep"
+                  ? "border-amber-300/80 bg-amber-50/90 text-amber-900 hover:border-amber-400 hover:bg-amber-50"
+                  : "border-deep/12 bg-ivory text-deep/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] hover:border-deep/30 hover:bg-white hover:text-deep"
             }`}
           >
-            {tab.label}
+            <span>{tab.label}</span>
             <span
-              className={`ml-1.5 tabular-nums ${
+              className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
                 active
-                  ? attention
-                    ? "text-amber-800/80"
-                    : "text-deep/70"
+                  ? "bg-white/15 text-cream"
                   : attention
-                    ? "text-amber-800/70"
-                    : "text-deep/60"
+                    ? "bg-amber-200/60 text-amber-900"
+                    : "bg-deep/[0.06] text-deep/65"
               }`}
             >
               {tab.count}

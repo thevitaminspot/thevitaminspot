@@ -162,7 +162,7 @@ export function SystemHealthPanel() {
             <h3 className="text-[10px] font-medium tracking-[0.22em] text-deep/45 uppercase">
               {group}
             </h3>
-            <ul className="mt-3 divide-y divide-deep/8 rounded-2xl border border-deep/10 bg-white">
+            <ul className="mt-3 divide-y divide-deep/8 rounded-2xl border border-deep/10 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
               {(items.length
                 ? items
                 : loading

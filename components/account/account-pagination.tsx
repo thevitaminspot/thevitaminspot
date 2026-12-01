@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { pageRange } from "@/lib/pagination";
 
 const controlClass =
-  "inline-flex items-center gap-1 rounded-lg border border-deep/15 bg-white px-3 py-1.5 text-xs font-medium text-deep transition hover:bg-cream/50 aria-disabled:pointer-events-none aria-disabled:opacity-40";
+  "inline-flex items-center gap-1 rounded-full border border-deep/15 bg-ivory px-3.5 py-1.5 text-xs font-medium text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep/35 hover:bg-white active:scale-[0.97] aria-disabled:pointer-events-none aria-disabled:opacity-40";
 
 function pageHref(basePath: string, page: number) {
   if (page <= 1) return basePath;

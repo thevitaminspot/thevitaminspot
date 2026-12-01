@@ -155,7 +155,7 @@ export default async function AdminHelpPage() {
           <a
             key={section.id}
             href={`#${section.id}`}
-            className="inline-flex items-center rounded-lg border border-deep/15 bg-white px-4 py-2 text-[11px] tracking-[0.14em] text-deep/70 uppercase transition hover:border-deep/35 hover:text-deep"
+            className="inline-flex items-center rounded-full border border-deep/14 bg-ivory px-4 py-2 text-[11px] font-medium tracking-[0.14em] text-deep/75 uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:border-deep/35 hover:bg-white hover:text-deep active:translate-y-0 active:scale-[0.97]"
           >
             {section.title}
           </a>
