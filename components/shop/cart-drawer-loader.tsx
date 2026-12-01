@@ -9,7 +9,7 @@ const CartDrawer = dynamic(
 );
 
 export function CartDrawerLoader() {
-  const isOpen = useCartStore((state) => state.isOpen);
-  if (!isOpen) return null;
+  const hasOpened = useCartStore((state) => state.hasOpened);
+  if (!hasOpened) return null;
   return <CartDrawer />;
 }

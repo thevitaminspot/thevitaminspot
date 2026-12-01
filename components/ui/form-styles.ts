@@ -25,13 +25,13 @@ export const formErrorBox =
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep";
 
-export const formSubmit = `inline-flex w-full items-center justify-center rounded-xl bg-deep px-6 py-3.5 text-[11px] font-medium tracking-[0.16em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] transition hover:bg-deep-hover active:scale-[0.99] disabled:opacity-60 ${focusRing} ${interactiveControl}`;
+export const formSubmit = `inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-deep bg-deep px-6 py-3.5 text-[11px] font-medium tracking-[0.16em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_20px_-10px_rgba(11,44,33,0.42)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_12px_26px_-10px_rgba(11,44,33,0.45)] active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-55 ${focusRing} ${interactiveControl}`;
 
-export const formSubmitInline = `inline-flex items-center justify-center rounded-xl bg-deep px-6 py-3.5 text-[11px] font-medium tracking-[0.16em] text-cream uppercase transition hover:bg-deep-hover disabled:opacity-50 ${focusRing} ${interactiveControl}`;
+export const formSubmitInline = `inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-deep bg-deep px-6 py-3 text-[11px] font-medium tracking-[0.16em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${focusRing} ${interactiveControl}`;
 
-export const formButtonSecondary = `inline-flex items-center justify-center rounded-xl border border-deep/15 bg-cream/40 px-5 py-3.5 text-[11px] font-medium tracking-[0.16em] text-deep uppercase transition hover:bg-white disabled:opacity-50 ${focusRing} ${interactiveControl}`;
+export const formButtonSecondary = `inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-deep/18 bg-white/80 px-5 py-3 text-[11px] font-medium tracking-[0.16em] text-deep uppercase transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:border-deep/40 hover:bg-white active:translate-y-0 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 ${focusRing} ${interactiveControl}`;
 
-export const formButtonGhost = `inline-flex items-center justify-center rounded-xl border border-deep/20 px-5 py-3 text-sm text-deep transition hover:bg-cream/40 disabled:opacity-40 ${focusRing} ${interactiveControl}`;
+export const formButtonGhost = `inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-deep/20 bg-transparent px-5 py-2.5 text-sm text-deep transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep/40 hover:bg-white/70 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 ${focusRing} ${interactiveControl}`;
 
 export const adminButtonPrimary = `${interactiveControl} rounded-lg bg-deep px-4 py-2 text-[11px] tracking-[0.16em] text-cream uppercase transition hover:bg-deep-hover disabled:opacity-50 ${focusRing}`;
 

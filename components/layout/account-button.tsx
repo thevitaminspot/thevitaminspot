@@ -6,22 +6,6 @@ import Link from "next/link";
 import { siteClerkAppearance } from "@/lib/clerk-appearance";
 import { useClientMounted } from "@/lib/hooks/use-client-mounted";
 
-function AccountIcon({ className = "size-5" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.35"
-      aria-hidden
-    >
-      <circle cx="12" cy="8" r="3.25" />
-      <path d="M5.5 19.25c1.6-3.1 3.9-4.5 6.5-4.5s4.9 1.4 6.5 4.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 export function AccountButton({
   className = "",
   onNavigate,
@@ -37,12 +21,13 @@ export function AccountButton({
 }) {
   const mounted = useClientMounted();
   const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
-  const controlClass = `nav-icon grid size-10 place-items-center rounded-full sm:size-11 ${className}`;
+
+  const pillClass = `inline-flex h-10 items-center justify-center rounded-full border border-deep/18 bg-white/80 px-4 text-xs font-medium tracking-[0.02em] text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep hover:bg-deep hover:text-cream active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep ${className}`;
 
   if (!clerkEnabled || !mounted) {
     return (
-      <Link href="/login" className={controlClass} onClick={onNavigate} aria-label="Account">
-        <AccountIcon />
+      <Link href="/login" className={pillClass} onClick={onNavigate} aria-label="Sign in">
+        Sign in
       </Link>
     );
   }
@@ -50,12 +35,12 @@ export function AccountButton({
   return (
     <>
       <Show when="signed-out">
-        <Link href="/login" className={controlClass} onClick={onNavigate} aria-label="Account">
-          <AccountIcon />
+        <Link href="/login" className={pillClass} onClick={onNavigate} aria-label="Sign in">
+          Sign in
         </Link>
       </Show>
       <Show when="signed-in">
-        <div className={controlClass}>
+        <div className="inline-flex h-10 items-center justify-center px-1">
           <UserButton
             appearance={{
               ...siteClerkAppearance,
@@ -64,7 +49,7 @@ export function AccountButton({
                 ...userButtonAppearance?.elements,
                 userButtonAvatarBox:
                   userButtonAppearance?.elements?.userButtonAvatarBox ??
-                  "size-8 ring-1 ring-deep/20",
+                  "size-8 rounded-full ring-1 ring-deep/20",
               },
             }}
           >

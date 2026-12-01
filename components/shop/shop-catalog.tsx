@@ -9,12 +9,15 @@ import { interactiveControl } from "@/components/ui/form-styles";
 
 const sorts = [
   { id: "featured", label: "Featured" },
-  { id: "price-asc", label: "Price ↑" },
-  { id: "price-desc", label: "Price ↓" },
+  { id: "price-asc", label: "Price: Low to High" },
+  { id: "price-desc", label: "Price: High to Low" },
 ] as const;
 
 export function ShopCatalog({ products }: { products: CatalogProduct[] }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => {
+    if (typeof window === "undefined") return "";
+    return new URLSearchParams(window.location.search).get("q") ?? "";
+  });
   const [sort, setSort] = useState<(typeof sorts)[number]["id"]>("featured");
 
   useEffect(() => {
@@ -46,20 +49,18 @@ export function ShopCatalog({ products }: { products: CatalogProduct[] }) {
   }, [products, query, sort]);
 
   return (
-    <div className="mt-12">
-      <div className="border-y border-deep/10 py-6 md:py-7">
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
-          <div className="min-w-0 flex-1 lg:max-w-lg">
-            <label
-              htmlFor="shop-search"
-              className="block text-[11px] tracking-[0.22em] text-deep/65 uppercase"
-            >
+    <div className="mt-10">
+      <div className="rounded-3xl border border-deep/10 bg-white/75 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-sm sm:p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+          {/* Silky full-pill search bar */}
+          <div className="min-w-0 flex-1 lg:max-w-md">
+            <label htmlFor="shop-search" className="sr-only">
               Find a pack
             </label>
-            <div className="group mt-3 flex items-center gap-3 border-b border-deep/20 transition focus-within:border-deep">
+            <div className="group flex h-12 items-center gap-3 rounded-full border border-deep/12 bg-cream/45 px-4 transition-all duration-200 focus-within:border-deep/35 focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(11,44,33,0.06)]">
               <Search
-                className="size-4 shrink-0 text-deep/55 transition group-focus-within:text-deep"
-                strokeWidth={1.35}
+                className="size-4 shrink-0 text-deep/45 transition-colors group-focus-within:text-deep"
+                strokeWidth={1.65}
                 aria-hidden
               />
               <input
@@ -67,78 +68,80 @@ export function ShopCatalog({ products }: { products: CatalogProduct[] }) {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Name, ingredient, or benefit"
+                placeholder="Search packs, ingredients, or benefits…"
                 autoComplete="off"
                 spellCheck={false}
                 enterKeyHint="search"
-                className="w-full appearance-none bg-transparent py-3 text-base text-deep placeholder:text-deep/55 outline-none scroll-mt-28 [&::-webkit-search-cancel-button]:appearance-none"
+                className="w-full min-w-0 appearance-none bg-transparent text-sm text-deep placeholder:text-deep/45 outline-none scroll-mt-28 [&::-webkit-search-cancel-button]:appearance-none"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="Clear search"
-                  className={`shrink-0 text-[11px] font-medium tracking-[0.14em] text-deep/65 uppercase transition hover:text-deep ${interactiveControl}`}
+                  className={`grid size-7 shrink-0 place-items-center rounded-full bg-deep/6 text-deep/65 transition hover:bg-deep/12 hover:text-deep active:scale-95 ${interactiveControl}`}
                 >
-                  <span className="inline-flex items-center gap-1">
-                    <X className="size-3.5" strokeWidth={1.5} aria-hidden />
-                    Clear
-                  </span>
+                  <X className="size-3.5" strokeWidth={2} aria-hidden />
                 </button>
               ) : null}
             </div>
           </div>
 
-          <div className="shrink-0">
-            <p className="text-[11px] tracking-[0.22em] text-deep/65 uppercase">Sort</p>
-            <div
-              className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2"
-              role="group"
-              aria-label="Sort packs"
-            >
-              {sorts.map((option) => {
-                const active = sort === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setSort(option.id)}
-                    aria-pressed={active}
-                    className={`relative pb-1 text-sm transition ${interactiveControl} ${
-                      active ? "font-medium text-deep" : "text-deep/65 hover:text-deep"
-                    }`}
-                  >
-                    {option.label}
-                    {active ? (
-                      <span
-                        className="absolute inset-x-0 -bottom-px h-px bg-deep/70"
-                        aria-hidden
-                      />
-                    ) : null}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Tactile pill sort chips */}
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Sort packs"
+          >
+            {sorts.map((option) => {
+              const active = sort === option.id;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  onClick={() => setSort(option.id)}
+                  aria-pressed={active}
+                  className={`inline-flex min-h-10 items-center rounded-full px-4 py-2 text-xs font-medium tracking-[-0.005em] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] ${interactiveControl} ${
+                    active
+                      ? "bg-deep text-cream shadow-[0_6px_16px_-8px_rgba(11,44,33,0.5)]"
+                      : "border border-deep/12 bg-white text-deep/70 hover:border-deep/35 hover:text-deep"
+                  }`}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        <p className="mt-5 text-xs tracking-wide text-deep/65">
-          {filtered.length === products.length
-            ? `${products.length} ${products.length === 1 ? "pack" : "packs"}`
-            : `${filtered.length} of ${products.length} packs`}
-        </p>
+        <div className="mt-4 flex items-center justify-between border-t border-deep/8 pt-3 text-xs text-deep/60">
+          <span>
+            {filtered.length === products.length
+              ? `Showing all ${products.length} ${products.length === 1 ? "pack" : "packs"}`
+              : `${filtered.length} of ${products.length} packs matched`}
+          </span>
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              className="font-medium text-deep underline decoration-deep/30 underline-offset-4 transition hover:decoration-deep"
+            >
+              Reset filter
+            </button>
+          ) : null}
+        </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="mt-14 max-w-sm">
+        <div className="mt-12 rounded-3xl border border-deep/10 bg-white/75 p-10 text-center">
           <p className="font-display text-3xl text-deep">Nothing matched.</p>
-          <p className="mt-3 text-sm leading-relaxed text-deep/60">
-            Try another word, or clear search to see every pack.
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-deep/65">
+            Try another ingredient or benefit, or clear search to browse every pack.
           </p>
           <button
             type="button"
             onClick={() => setQuery("")}
-            className={`mt-6 cursor-pointer text-[11px] font-medium tracking-[0.16em] text-deep uppercase underline decoration-deep/25 underline-offset-4 ${interactiveControl}`}
+            className={`mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-deep bg-deep px-6 py-2.5 text-[11px] font-medium tracking-[0.16em] text-cream uppercase transition hover:bg-deep-hover active:scale-[0.97] ${interactiveControl}`}
           >
             Clear search
           </button>
@@ -146,7 +149,7 @@ export function ShopCatalog({ products }: { products: CatalogProduct[] }) {
       ) : (
         <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:gap-8">
           {filtered.map((product, index) => (
-            <Reveal key={product.id} delay={(index % 6) * 60}>
+            <Reveal key={product.id} delay={(index % 6) * 55}>
               <ProductCard product={product} />
             </Reveal>
           ))}
