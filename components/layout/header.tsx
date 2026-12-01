@@ -138,14 +138,14 @@ function MobileDropdown({
               <Link
                 href="/account/orders"
                 onClick={onClose}
-                className="inline-flex h-10 items-center rounded-full border border-deep/12 bg-white/85 px-4 text-xs font-medium text-deep transition hover:border-deep/35 hover:bg-white active:scale-[0.97]"
+                className="inline-flex h-10 items-center rounded-full border border-deep/12 bg-ivory px-4 text-xs font-medium text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition hover:border-deep/35 hover:bg-white active:scale-[0.97]"
               >
                 My orders
               </Link>
               <Link
                 href="/account/bookings"
                 onClick={onClose}
-                className="inline-flex h-10 items-center rounded-full border border-deep/12 bg-white/85 px-4 text-xs font-medium text-deep transition hover:border-deep/35 hover:bg-white active:scale-[0.97]"
+                className="inline-flex h-10 items-center rounded-full border border-deep/12 bg-ivory px-4 text-xs font-medium text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition hover:border-deep/35 hover:bg-white active:scale-[0.97]"
               >
                 My bookings
               </Link>

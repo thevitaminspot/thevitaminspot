@@ -3,6 +3,8 @@
 import * as Sentry from "@sentry/nextjs";
 import Link from "next/link";
 import { useEffect } from "react";
+import { formButtonSecondary, formSubmitInline } from "@/components/ui/form-styles";
+import { surface } from "@/components/ui/layout-styles";
 import { site, whatsappHref } from "@/lib/site";
 
 export default function ErrorPage({
@@ -18,7 +20,7 @@ export default function ErrorPage({
 
   return (
     <main className="px-5 py-20 md:px-8 md:py-28">
-      <div className="mx-auto max-w-lg rounded-2xl border border-deep/10 bg-white p-7 text-center sm:p-10">
+      <div className={`mx-auto max-w-lg ${surface} p-7 text-center sm:p-10`}>
         <p className="text-[11px] font-medium tracking-[0.22em] text-deep/55 uppercase">
           Something went wrong
         </p>
@@ -33,14 +35,11 @@ export default function ErrorPage({
           <button
             type="button"
             onClick={reset}
-            className="btn-primary rounded-full px-6 py-3 text-[11px] font-medium tracking-[0.16em] uppercase"
+            className={formSubmitInline}
           >
             Try again
           </button>
-          <Link
-            href="/"
-            className="rounded-full border border-deep/15 bg-cream/60 px-6 py-3 text-[11px] font-medium tracking-[0.16em] text-deep uppercase transition hover:border-deep/30 hover:bg-cream"
-          >
+          <Link href="/" className={formButtonSecondary}>
             Back home
           </Link>
         </div>

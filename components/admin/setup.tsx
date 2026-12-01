@@ -9,7 +9,7 @@ import { withActionError } from "@/lib/server-action-error";
 
 export function DatabaseSetup() {
   return (
-    <div className="panel bg-white px-5 py-6 text-sm leading-7 text-deep/75">
+    <div className="panel px-5 py-6 text-sm leading-7 text-deep/75">
       <p className="font-medium text-deep">Neon is not connected.</p>
       <p className="mt-2">
         Set <code>DATABASE_URL</code> to your Neon connection string, run{" "}

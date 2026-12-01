@@ -47,7 +47,7 @@ export function AddToBag({ product }: { product: CatalogProduct }) {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {!isOutOfStock ? (
           <div
-            className="inline-flex h-12 shrink-0 items-center justify-between rounded-full border border-deep/15 bg-white px-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] sm:w-32"
+            className="inline-flex h-12 shrink-0 items-center justify-between rounded-full border border-deep/15 bg-ivory px-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] sm:w-32"
             aria-label="Quantity"
           >
             <button
@@ -107,7 +107,7 @@ export function AddToBag({ product }: { product: CatalogProduct }) {
       </div>
 
       {inBagQty > 0 ? (
-        <div className="flex items-center justify-between rounded-full border border-deep/10 bg-white/75 px-4 py-2 text-xs text-deep/75">
+        <div className="flex items-center justify-between rounded-full border border-deep/10 bg-ivory px-4 py-2 text-xs text-deep/75">
           <span>
             <strong className="font-medium text-deep">{inBagQty}</strong> already in your bag
           </span>

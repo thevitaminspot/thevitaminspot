@@ -20,11 +20,11 @@ export default function ContactPage() {
           Walk in, or send a note. If you want a chair waiting, message us first.
         </p>
 
-        <div className="mt-8 max-w-md border-l border-deep/15 pl-4">
-          <p className="text-[10px] font-medium tracking-[0.2em] text-deep/40 uppercase">Visit</p>
+        <div className="mt-8 max-w-md rounded-2xl border border-deep/10 bg-ivory/85 px-5 py-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
+          <p className="text-[10px] font-medium tracking-[0.2em] text-deep/45 uppercase">Visit</p>
           <a
             href={site.address.mapUrl}
-            className="mt-2 block text-sm leading-relaxed text-deep transition hover:text-deep/70"
+            className="mt-1.5 block text-sm leading-relaxed text-deep transition hover:text-deep/75"
           >
             {site.address.full}
           </a>
@@ -34,11 +34,13 @@ export default function ContactPage() {
 
         <a
           href={whatsappHref("Hello The Vitamin Spot.", site.whatsappUs)}
-          className="mt-6 inline-flex items-center gap-2 text-sm text-deep/50 transition hover:text-deep"
+          className="mt-6 inline-flex items-center gap-2 rounded-full border border-deep/12 bg-ivory px-4 py-2 text-xs text-deep/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.98]"
         >
-          <span className="text-[10px] tracking-[0.18em] uppercase">US line</span>
+          <span className="text-[10px] font-medium tracking-[0.18em] text-deep/50 uppercase">
+            US line
+          </span>
           <span aria-hidden>·</span>
-          +1 312 998-0147
+          <span className="font-medium text-deep">+1 312 998-0147</span>
         </a>
       </div>
       <ContactForm />

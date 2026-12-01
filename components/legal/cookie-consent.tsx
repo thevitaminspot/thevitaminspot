@@ -77,7 +77,7 @@ export function CookieConsentProvider({ children }: { children: ReactNode }) {
 function CookieBanner({ onChoose }: { onChoose: (choice: ConsentChoice) => void }) {
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-deep/10 bg-cream/95 p-4 shadow-[0_-8px_30px_rgba(11,44,33,0.08)] backdrop-blur-md sm:p-5"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-deep/10 bg-ivory/95 p-4 shadow-[0_-12px_36px_rgba(11,44,33,0.1)] backdrop-blur-md sm:p-5"
       role="dialog"
       aria-labelledby="cookie-banner-title"
       aria-describedby="cookie-banner-desc"
@@ -99,14 +99,14 @@ function CookieBanner({ onChoose }: { onChoose: (choice: ConsentChoice) => void 
           <button
             type="button"
             onClick={() => onChoose("essential")}
-            className="rounded-xl border border-deep/15 px-5 py-3 text-[11px] font-medium tracking-[0.14em] text-deep uppercase transition hover:bg-tint/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep"
+            className="rounded-full border border-deep/16 bg-ivory px-5 py-3 text-[11px] font-medium tracking-[0.14em] text-deep uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep/38 hover:bg-white active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep"
           >
             Essential only
           </button>
           <button
             type="button"
             onClick={() => onChoose("all")}
-            className="rounded-xl bg-deep px-5 py-3 text-[11px] font-medium tracking-[0.14em] text-cream uppercase transition hover:bg-deep-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep"
+            className="rounded-full border border-deep bg-deep px-5 py-3 text-[11px] font-medium tracking-[0.14em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_16px_-10px_rgba(11,44,33,0.4)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep"
           >
             Accept all
           </button>

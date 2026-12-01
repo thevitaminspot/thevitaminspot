@@ -387,7 +387,7 @@ export function ImageUploader({
             {max > 1 ? ` · up to ${slotsLeft} more` : ""} · large photos compress automatically
           </span>
           <span
-            className={`mt-1 inline-flex rounded-lg border border-deep/20 bg-white px-4 py-2 text-[11px] tracking-[0.14em] uppercase ${
+            className={`mt-1 inline-flex rounded-full border border-deep/18 bg-ivory px-4 py-2 text-[11px] font-medium tracking-[0.14em] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition hover:border-deep/35 hover:bg-white ${
               canPick ? "text-deep" : "text-deep/40"
             }`}
           >

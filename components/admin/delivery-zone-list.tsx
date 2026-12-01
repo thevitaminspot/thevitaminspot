@@ -321,14 +321,14 @@ function ZoneEditModal({
           <button
             type="submit"
             disabled={pending}
-            className="cursor-pointer rounded-lg bg-deep px-4 py-2.5 text-[11px] tracking-[0.12em] text-cream uppercase disabled:cursor-not-allowed disabled:opacity-50"
+            className="cursor-pointer rounded-full border border-deep bg-deep px-5 py-2.5 text-[11px] font-medium tracking-[0.14em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-deep-hover active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
           >
             Save changes
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-lg border border-deep/15 px-4 py-2.5 text-[11px] tracking-[0.12em] text-deep/60 uppercase"
+            className="cursor-pointer rounded-full border border-deep/15 bg-ivory px-5 py-2.5 text-[11px] font-medium tracking-[0.14em] text-deep/75 uppercase transition-all duration-200 hover:border-deep/35 hover:bg-white hover:text-deep active:scale-[0.97]"
           >
             Cancel
           </button>

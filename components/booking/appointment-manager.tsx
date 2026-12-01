@@ -9,6 +9,7 @@ import { useClientDateInputMin } from "@/lib/hooks/use-client-date-input-min";
 import { BOOKING_CANCEL_REASONS } from "@/lib/booking-cancel";
 import { formatNaira } from "@/lib/money";
 import {
+  formButtonDanger,
   formButtonGhost,
   formButtonSecondary,
   formDateControl,
@@ -196,11 +197,11 @@ export function AppointmentManager({
               <li>• We&apos;ll email you a cancellation confirmation.</li>
               <li>• Our team will be notified immediately.</li>
             </ul>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
                 onClick={() => setCancelStep("form")}
-                className="rounded-xl bg-red-800 px-5 py-3 text-[11px] tracking-[0.14em] text-cream uppercase transition hover:bg-red-900"
+                className={formButtonDanger}
               >
                 Continue to cancel
               </button>
@@ -281,12 +282,12 @@ export function AppointmentManager({
               </span>
             </label>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               <button
                 type="button"
                 disabled={cancelPending || !reason || !acknowledged}
                 onClick={() => void submitCancellation()}
-                className="rounded-xl bg-red-800 px-5 py-3 text-[11px] tracking-[0.14em] text-cream uppercase transition hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-50"
+                className={formButtonDanger}
               >
                 {cancelPending ? "Cancelling…" : "Confirm cancellation"}
               </button>

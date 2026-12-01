@@ -96,7 +96,7 @@ export function AdminActionMenu({
         aria-label={label}
         aria-expanded={open}
         disabled={disabled}
-        className="cursor-pointer rounded-lg p-2 text-deep/70 transition hover:bg-tint hover:text-deep disabled:cursor-not-allowed disabled:opacity-40"
+        className="cursor-pointer rounded-full p-2 text-deep/70 transition hover:bg-cream hover:text-deep active:scale-[0.95] disabled:cursor-not-allowed disabled:opacity-40"
         onClick={() => setOpen((value) => !value)}
       >
         <MoreHorizontal className="size-4" />
@@ -108,7 +108,7 @@ export function AdminActionMenu({
               ref={menuRef}
               role="menu"
               style={{ top: menuPos.top, left: menuPos.left }}
-              className="fixed z-50 w-44 rounded-xl border border-deep/10 bg-white py-1.5 shadow-lg"
+              className="fixed z-50 w-44 rounded-2xl border border-deep/12 bg-ivory py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_18px_40px_-14px_rgba(8,21,15,0.2)]"
             >
               {items.map((item) => {
                 if (item.type === "link") {

@@ -5,7 +5,7 @@ const styles = {
   primary:
     "border border-deep bg-deep text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_18px_-10px_rgba(11,44,33,0.45)] hover:-translate-y-[0.5px] hover:bg-deep-hover hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_12px_26px_-10px_rgba(11,44,33,0.42)] focus-visible:outline-deep",
   ghost:
-    "border border-deep/18 bg-white/75 text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-[0.5px] hover:border-deep/40 hover:bg-white hover:shadow-[0_8px_20px_-12px_rgba(11,44,33,0.2)] focus-visible:outline-deep",
+    "border border-deep/16 bg-ivory text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] hover:-translate-y-[0.5px] hover:border-deep/38 hover:bg-white hover:shadow-[0_8px_20px_-12px_rgba(11,44,33,0.18)] focus-visible:outline-deep",
   cream:
     "border border-cream bg-cream text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_8px_22px_-10px_rgba(0,0,0,0.3)] hover:-translate-y-[0.5px] hover:border-tint hover:bg-tint focus-visible:outline-cream",
 };

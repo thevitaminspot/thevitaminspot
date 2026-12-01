@@ -1203,7 +1203,7 @@ export function MailApp({
         {isAdmin ? (
           <Link
             href="/mail/manage"
-            className="rounded-xl bg-deep px-5 py-2.5 text-xs font-medium tracking-[0.16em] text-cream uppercase"
+            className="rounded-full border border-deep bg-deep px-5 py-2.5 text-xs font-medium tracking-[0.16em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_16px_-10px_rgba(11,44,33,0.4)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.97]"
           >
             Manage Mailboxes
           </Link>
@@ -1223,7 +1223,7 @@ export function MailApp({
             openCompose();
             setNavOpen(false);
           }}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cream px-4 py-3 text-xs font-semibold tracking-[0.16em] text-deep uppercase transition hover:bg-tint"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-cream bg-cream px-4 py-3 text-xs font-semibold tracking-[0.16em] text-deep uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_8px_20px_-10px_rgba(0,0,0,0.35)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:border-tint hover:bg-tint active:translate-y-0 active:scale-[0.97]"
         >
           <Pencil className="size-3.5" />
           Compose
@@ -1311,14 +1311,14 @@ export function MailApp({
           <div className="grid grid-cols-2 gap-2">
             <Link
               href="/mail/manage"
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-cream/18 px-2.5 py-2 text-xs text-cream/80 transition hover:border-cream/40 hover:text-cream"
+              className="flex items-center justify-center gap-1.5 rounded-full border border-cream/20 px-2.5 py-2 text-xs text-cream/85 transition-all duration-200 hover:border-cream/45 hover:bg-cream/10 hover:text-cream active:scale-[0.97]"
             >
               <Users className="size-3.5" />
               Boxes
             </Link>
             <Link
               href="/admin"
-              className="flex items-center justify-center gap-1.5 rounded-xl border border-cream/18 px-2.5 py-2 text-xs text-cream/80 transition hover:border-cream/40 hover:text-cream"
+              className="flex items-center justify-center gap-1.5 rounded-full border border-cream/20 px-2.5 py-2 text-xs text-cream/85 transition-all duration-200 hover:border-cream/45 hover:bg-cream/10 hover:text-cream active:scale-[0.97]"
             >
               <LayoutDashboard className="size-3.5" />
               Admin
@@ -1331,11 +1331,11 @@ export function MailApp({
 
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-cream text-deep">
-      <header className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-deep/10 bg-white/90 px-3 py-2.5 backdrop-blur-md sm:gap-4 sm:px-5">
+      <header className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-deep/10 bg-ivory/92 px-3 py-2.5 backdrop-blur-md sm:gap-4 sm:px-5">
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            className="rounded-xl p-2 text-deep/70 hover:bg-deep/6 lg:hidden"
+            className="rounded-full p-2 text-deep/70 transition hover:bg-deep/6 active:scale-[0.95] lg:hidden"
             onClick={() => setNavOpen(true)}
             aria-label="Open folders"
           >
@@ -1451,7 +1451,7 @@ export function MailApp({
           </div>
         ) : null}
 
-        <div className="flex min-w-0 flex-1 bg-white">
+        <div className="flex min-w-0 flex-1 bg-ivory">
           <section
             className={`min-h-0 min-w-0 overflow-y-auto ${
               reading
@@ -1459,7 +1459,7 @@ export function MailApp({
                 : "w-full"
             }`}
           >
-            <div className="sticky top-0 z-10 border-b border-deep/10 bg-white/95 backdrop-blur">
+            <div className="sticky top-0 z-10 border-b border-deep/10 bg-ivory/95 backdrop-blur-md">
               <div className="flex items-center justify-between px-3 py-2.5 sm:px-4">
                 <div className="flex min-w-0 items-center gap-2">
                   {!showingSettings ? (
@@ -1619,7 +1619,7 @@ export function MailApp({
                     onChange={(e) =>
                       persistSettings({ ...settings, defaultMailbox: e.target.value })
                     }
-                    className="w-full rounded-xl border border-deep/15 bg-white px-3 py-2.5 text-sm text-deep outline-none focus:border-deep"
+                    className="w-full rounded-xl border border-deep/14 bg-ivory px-3 py-2.5 text-sm text-deep outline-none transition focus:border-deep/38 focus:bg-white"
                   >
                     {mailboxes.map((box) => (
                       <option key={box.localPart} value={box.localPart}>
@@ -1807,7 +1807,7 @@ export function MailApp({
                             {menuOpen ? (
                               <div
                                 data-mail-menu
-                                className="absolute right-0 top-8 z-30 w-44 overflow-hidden rounded-xl border border-deep/12 bg-white py-1 shadow-xl"
+                                className="absolute right-0 top-8 z-30 w-44 overflow-hidden rounded-2xl border border-deep/12 bg-ivory py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_18px_40px_-14px_rgba(8,21,15,0.2)]"
                                 onClick={(event) => event.stopPropagation()}
                               >
                                 <button
@@ -1902,7 +1902,7 @@ export function MailApp({
           </section>
 
           {reading ? (
-            <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-cream/40">
+            <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-cream/65">
               {loadingDetail || !detail ? (
                 <div className="space-y-4 p-6">
                   <div className="h-7 w-2/3 animate-pulse rounded-lg bg-deep/10" />
@@ -1910,7 +1910,7 @@ export function MailApp({
                 </div>
               ) : (
                 <>
-                  <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b border-deep/10 bg-white/95 px-3 py-2 backdrop-blur">
+                  <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b border-deep/10 bg-ivory/95 px-3 py-2 backdrop-blur-md">
                     <button
                       type="button"
                       onClick={closeReading}
@@ -2049,7 +2049,7 @@ export function MailApp({
                               key={item.id}
                               type="button"
                               onClick={() => toggleExpanded(item.id)}
-                              className="flex w-full items-center gap-3 rounded-2xl border border-deep/10 bg-white px-4 py-3 text-left transition hover:border-deep/25"
+                              className="flex w-full items-center gap-3 rounded-2xl border border-deep/10 bg-ivory px-4 py-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition hover:border-deep/25 hover:bg-white"
                             >
                               <div
                                 className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
@@ -2081,8 +2081,8 @@ export function MailApp({
                             key={item.id}
                             className={`rounded-2xl border px-4 py-4 sm:px-6 sm:py-5 ${
                               isMine
-                                ? "border-sage/45 bg-white shadow-[0_1px_0_rgba(11,44,33,0.04)]"
-                                : "border-deep/10 bg-white shadow-[0_1px_0_rgba(11,44,33,0.04)]"
+                                ? "border-sage/45 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_28px_-22px_rgba(11,44,33,0.16)]"
+                                : "border-deep/10 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_28px_-22px_rgba(11,44,33,0.14)]"
                             }`}
                           >
                             <div className="flex items-start gap-3">
@@ -2187,7 +2187,7 @@ export function MailApp({
                     {detail.folder !== "TRASH" ? (
                       <form
                         onSubmit={handleReply}
-                        className="mt-6 space-y-3 rounded-2xl border border-deep/12 bg-white p-4 shadow-sm"
+                        className="mt-6 space-y-3 rounded-2xl border border-deep/12 bg-ivory p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_30px_-22px_rgba(11,44,33,0.16)]"
                       >
                         <div className="flex items-center gap-2 text-xs text-deep/60">
                           <Reply className="size-3.5" />
@@ -2207,7 +2207,7 @@ export function MailApp({
                           onChange={(e) => setReplyText(e.target.value)}
                           rows={4}
                           placeholder="Write your reply…"
-                          className="w-full rounded-xl border border-deep/12 bg-cream/40 px-4 py-3 text-sm text-deep outline-none focus:border-deep/40 focus:bg-white"
+                          className="w-full rounded-xl border border-deep/14 bg-cream/45 px-4 py-3 text-sm text-deep outline-none transition focus:border-deep/38 focus:bg-white focus:shadow-[0_0_0_3px_rgba(11,44,33,0.06)]"
                         />
                         {replyFiles.length > 0 ? (
                           <PendingFileList
@@ -2233,7 +2233,7 @@ export function MailApp({
                           <button
                             type="submit"
                             disabled={sending || (!replyText.trim() && replyFiles.length === 0)}
-                            className="rounded-xl bg-deep px-5 py-2.5 text-xs font-medium tracking-[0.14em] text-cream uppercase transition hover:bg-deep-hover disabled:opacity-45"
+                            className="rounded-full border border-deep bg-deep px-5 py-2.5 text-xs font-medium tracking-[0.14em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_16px_-10px_rgba(11,44,33,0.4)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.97] disabled:opacity-45"
                           >
                             {sending ? "Sending…" : "Send reply"}
                           </button>
@@ -2241,7 +2241,7 @@ export function MailApp({
                             type="button"
                             disabled={replyFiles.length >= MAX_MAIL_ATTACHMENTS}
                             onClick={() => replyFileRef.current?.click()}
-                            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-deep/70 hover:bg-deep/6 disabled:opacity-45"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-deep/12 bg-cream/55 px-3.5 py-2 text-xs font-medium text-deep/75 transition hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97] disabled:opacity-45"
                           >
                             <Paperclip className="size-3.5" />
                             Attach
@@ -2261,7 +2261,7 @@ export function MailApp({
         <div className="fixed inset-0 z-50 flex items-end justify-end bg-deep/45 p-0 backdrop-blur-[2px] sm:p-4">
           <form
             onSubmit={(event) => handleSend(event, false)}
-            className="flex h-[min(92dvh,680px)] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-deep/15 bg-white shadow-2xl sm:rounded-2xl"
+            className="flex h-[min(92dvh,680px)] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-deep/14 bg-ivory shadow-[0_28px_68px_-16px_rgba(8,21,15,0.3)] sm:rounded-3xl"
           >
             <div className="flex items-center justify-between bg-deep px-4 py-3 text-cream">
               <h3 className="text-xs font-medium tracking-[0.18em] uppercase">
@@ -2348,11 +2348,11 @@ export function MailApp({
                 event.target.value = "";
               }}
             />
-            <div className="flex items-center gap-2 border-t border-deep/10 bg-cream/40 px-4 py-3">
+            <div className="flex items-center gap-2 border-t border-deep/10 bg-cream/55 px-4 py-3">
               <button
                 type="submit"
                 disabled={sending}
-                className="rounded-xl bg-deep px-5 py-2.5 text-xs font-medium tracking-[0.16em] text-cream uppercase transition hover:bg-deep-hover disabled:opacity-45"
+                className="rounded-full border border-deep bg-deep px-5 py-2.5 text-xs font-medium tracking-[0.16em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_16px_-10px_rgba(11,44,33,0.4)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.97] disabled:opacity-45"
               >
                 {sending ? "Sending…" : "Send"}
               </button>
@@ -2360,7 +2360,7 @@ export function MailApp({
                 type="button"
                 disabled={composeFiles.length >= MAX_MAIL_ATTACHMENTS}
                 onClick={() => composeFileRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium text-deep/70 hover:bg-deep/6 disabled:opacity-45"
+                className="inline-flex items-center gap-1.5 rounded-full border border-deep/12 bg-ivory px-3.5 py-2 text-xs font-medium text-deep/75 transition hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97] disabled:opacity-45"
               >
                 <Paperclip className="size-3.5" />
                 Attach (3.5MB max)
@@ -2369,7 +2369,7 @@ export function MailApp({
                 type="button"
                 disabled={sending}
                 onClick={(event) => handleSend(event, true)}
-                className="ml-auto rounded-xl px-3.5 py-2 text-xs font-medium text-deep/70 hover:bg-deep/6 disabled:opacity-45"
+                className="ml-auto rounded-full border border-deep/12 bg-ivory px-3.5 py-2 text-xs font-medium text-deep/75 transition hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97] disabled:opacity-45"
               >
                 Save draft
               </button>

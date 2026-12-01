@@ -60,7 +60,7 @@ export function DeliveryAreaPicker({
       <div>
         <p className={formLabel}>Where should we send it?</p>
         <div
-          className="mt-2 flex rounded-xl border border-deep/12 bg-cream/40 p-1"
+          className="mt-2 flex rounded-full border border-deep/12 bg-cream/65 p-1"
           role="radiogroup"
           aria-label="Delivery destination"
         >
@@ -82,10 +82,10 @@ export function DeliveryAreaPicker({
                 aria-checked={active}
                 disabled={!available}
                 onClick={() => onRegionChange(option.id)}
-                className={`min-w-0 flex-1 rounded-lg px-2.5 py-2.5 text-center transition disabled:cursor-not-allowed disabled:opacity-40 ${interactiveControl} ${
+                className={`min-w-0 flex-1 rounded-full px-2.5 py-2 text-center transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${interactiveControl} ${
                   active
-                    ? "bg-white text-deep shadow-[0_1px_2px_rgba(11,44,33,0.08)] ring-1 ring-deep/10"
-                    : "text-deep/55 hover:text-deep"
+                    ? "bg-white text-deep shadow-[0_2px_8px_-2px_rgba(11,44,33,0.14)] ring-1 ring-deep/8"
+                    : "text-deep/60 hover:text-deep"
                 }`}
               >
                 <span className="block text-[11px] font-medium tracking-[0.08em] uppercase">
@@ -119,7 +119,7 @@ export function DeliveryAreaPicker({
             ) : null}
           </div>
 
-          <div className="mt-1.5 overflow-hidden rounded-xl border border-deep/12 bg-white">
+          <div className="mt-1.5 overflow-hidden rounded-2xl border border-deep/12 bg-cream/40 transition-colors focus-within:border-deep/30 focus-within:bg-white">
             <div className="relative border-b border-deep/8">
               <Search
                 className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-deep/35"

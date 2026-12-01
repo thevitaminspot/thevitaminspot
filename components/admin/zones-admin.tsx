@@ -4,6 +4,7 @@ import { useState } from "react";
 import { DeliveryZoneList } from "@/components/admin/delivery-zone-list";
 import { AddZoneForm } from "@/components/admin/zone-form";
 import { AdminPageHeader } from "@/components/admin/ui";
+import { adminButtonPrimary } from "@/components/ui/form-styles";
 import { Modal } from "@/components/ui/modal";
 import { adminNotifyError, adminNotifySuccess } from "@/lib/admin-toast";
 
@@ -35,7 +36,7 @@ export function ZonesAdmin({
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="cursor-pointer rounded-lg bg-deep px-4 py-2.5 text-[11px] tracking-[0.14em] text-cream uppercase transition hover:bg-sage"
+            className={adminButtonPrimary}
           >
             + Add delivery zone
           </button>

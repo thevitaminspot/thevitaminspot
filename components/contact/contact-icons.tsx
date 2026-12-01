@@ -118,7 +118,7 @@ export function ContactIconRow({
             rel={external ? "noopener noreferrer" : undefined}
             aria-label={label}
             title={label}
-            className={`inline-flex size-11 items-center justify-center rounded-xl border transition duration-200 ${t.link}`}
+            className={`inline-flex size-11 items-center justify-center rounded-full border transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.95] ${t.link}`}
           >
             <Icon className="size-[1.05rem]" />
           </a>
@@ -147,13 +147,13 @@ export function ContactChannelGrid({
             href={href}
             target={external ? "_blank" : undefined}
             rel={external ? "noopener noreferrer" : undefined}
-            className="group flex items-center gap-4 py-5 transition sm:gap-5"
+            className="group flex items-center gap-4 py-5 transition-all duration-200 sm:gap-5"
           >
-            <span className="grid size-10 shrink-0 place-items-center text-deep/55 transition group-hover:text-deep">
-              <Icon className="size-[1.15rem]" />
+            <span className="grid size-11 shrink-0 place-items-center rounded-full border border-deep/10 bg-ivory text-deep/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-deep group-hover:bg-deep group-hover:text-cream group-active:scale-[0.95]">
+              <Icon className="size-[1.05rem]" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[10px] font-medium tracking-[0.22em] text-deep/40 uppercase">
+              <span className="block text-[10px] font-medium tracking-[0.22em] text-deep/45 uppercase">
                 {label}
               </span>
               <span className="font-display mt-1.5 block truncate text-xl leading-none text-deep sm:text-2xl">
@@ -161,7 +161,7 @@ export function ContactChannelGrid({
               </span>
             </span>
             <span
-              className="shrink-0 text-sm text-deep/25 transition group-hover:translate-x-0.5 group-hover:text-deep"
+              className="grid size-8 shrink-0 place-items-center rounded-full text-sm text-deep/35 transition-all duration-200 group-hover:translate-x-0.5 group-hover:bg-ivory group-hover:text-deep"
               aria-hidden
             >
               →

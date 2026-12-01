@@ -148,9 +148,9 @@ async function AdminOrderDetail({
             </dl>
           </AdminDetailCard>
 
-          <section className="min-w-0 rounded-2xl border border-deep/10 bg-cream/30 p-5">
+          <section className="min-w-0 rounded-2xl border border-deep/10 bg-parchment/55 p-5">
             <p className="text-xs font-medium text-deep/70">Customer Public Tracking Link</p>
-            <div className="mt-2 flex flex-col gap-2 rounded-xl border border-deep/10 bg-white p-3 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+            <div className="mt-2 flex flex-col gap-2 rounded-xl border border-deep/10 bg-ivory p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:flex-row sm:items-start sm:justify-between sm:gap-3">
               <p className="min-w-0 break-all font-mono text-xs leading-relaxed text-deep/70">
                 /orders/{order.accessToken}
               </p>
@@ -189,7 +189,7 @@ async function AdminOrderDetail({
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-center justify-center gap-1 rounded-xl bg-deep p-2.5 text-center text-[10px] font-medium text-cream transition hover:bg-deep-hover"
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-deep bg-deep p-2.5 text-center text-[10px] font-medium text-cream shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-200 hover:bg-deep-hover active:scale-[0.97]"
               >
                 <MessageCircle className="size-4" />
                 <span>WhatsApp</span>
@@ -197,7 +197,7 @@ async function AdminOrderDetail({
 
               <a
                 href={`tel:${order.phone}`}
-                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-deep/15 bg-cream/30 p-2.5 text-center text-[10px] font-medium text-deep transition hover:bg-tint"
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-deep/14 bg-cream/55 p-2.5 text-center text-[10px] font-medium text-deep transition-all duration-200 hover:border-deep/30 hover:bg-white active:scale-[0.97]"
               >
                 <Phone className="size-4" />
                 <span>Call</span>
@@ -205,7 +205,7 @@ async function AdminOrderDetail({
 
               <a
                 href={`mailto:${order.email}?subject=The%20Vitamin%20Spot%20Order%20${order.orderNumber}`}
-                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-deep/15 bg-cream/30 p-2.5 text-center text-[10px] font-medium text-deep transition hover:bg-tint"
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-deep/14 bg-cream/55 p-2.5 text-center text-[10px] font-medium text-deep transition-all duration-200 hover:border-deep/30 hover:bg-white active:scale-[0.97]"
               >
                 <Mail className="size-4" />
                 <span>Email</span>

@@ -66,9 +66,9 @@ export function Modal({
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={`relative z-10 flex max-h-[min(92vh,820px)] w-full flex-col overflow-hidden rounded-2xl border border-deep/10 bg-white shadow-[0_24px_60px_rgba(8,21,15,0.18)] ${sizes[size]}`}
+        className={`relative z-10 flex max-h-[min(92vh,820px)] w-full flex-col overflow-hidden rounded-3xl border border-deep/10 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_28px_68px_-16px_rgba(8,21,15,0.24)] ${sizes[size]}`}
       >
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-deep/8 px-5 py-4 sm:px-6">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-deep/8 bg-cream/40 px-5 py-4 sm:px-6">
           <div className="min-w-0">
             <h2 id={titleId} className="font-display text-xl text-deep sm:text-2xl">
               {title}

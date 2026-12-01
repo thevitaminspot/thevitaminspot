@@ -62,7 +62,7 @@ export function CartDrawer() {
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between border-b border-deep/8 bg-white/80 px-5 py-4 backdrop-blur-md">
+        <div className="flex items-center justify-between border-b border-deep/8 bg-ivory/90 px-5 py-4 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
             <h2 className="font-display text-[1.65rem] leading-none text-deep">Your bag</h2>
             <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-deep px-2 text-[11px] font-medium tabular-nums text-cream">
@@ -105,7 +105,7 @@ export function CartDrawer() {
               {items.map((item) => (
                 <li
                   key={item.productId}
-                  className="flex gap-3.5 rounded-2xl border border-deep/8 bg-white/90 p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition hover:border-deep/15"
+                  className="flex gap-3.5 rounded-2xl border border-deep/8 bg-ivory p-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition hover:border-deep/16"
                 >
                   <Link
                     href={`/shop/${item.slug}`}
@@ -189,7 +189,7 @@ export function CartDrawer() {
         </div>
 
         {/* Footer */}
-        <div className="border-t border-deep/10 bg-white/85 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur-md">
+        <div className="border-t border-deep/10 bg-ivory/92 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] backdrop-blur-md">
           {items.length > 0 ? (
             <>
               <div className="space-y-1.5 text-xs">

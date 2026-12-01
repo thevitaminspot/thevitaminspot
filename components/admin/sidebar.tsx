@@ -307,12 +307,12 @@ export function AdminMobileBar({
   groupLabel?: string;
 }) {
   return (
-    <div className="sticky top-0 z-40 flex items-center gap-2 border-b border-deep/8 bg-cream/95 px-4 py-3 backdrop-blur-md md:hidden">
+    <div className="sticky top-0 z-40 flex items-center gap-2 border-b border-deep/8 bg-ivory/90 px-4 py-3 backdrop-blur-md md:hidden">
       <button
         type="button"
         aria-label="Open admin menu"
         onClick={onOpen}
-        className={`inline-flex items-center gap-2 rounded-lg border border-deep/10 bg-white px-3 py-2 text-sm text-deep ${interactiveControl}`}
+        className={`inline-flex items-center gap-2 rounded-full border border-deep/12 bg-ivory px-3.5 py-2 text-xs font-medium text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition hover:border-deep/30 hover:bg-white active:scale-[0.97] ${interactiveControl}`}
       >
         <Menu className="size-4" aria-hidden />
         Menu
@@ -327,7 +327,7 @@ export function AdminMobileBar({
       </div>
       <Link
         href="/admin/help"
-        className="shrink-0 rounded-lg border border-deep/10 bg-white px-3 py-2 text-[11px] tracking-[0.12em] text-deep/70 uppercase"
+        className="shrink-0 rounded-full border border-deep/12 bg-ivory px-3.5 py-2 text-[11px] font-medium tracking-[0.12em] text-deep/75 uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97]"
       >
         Help
       </Link>

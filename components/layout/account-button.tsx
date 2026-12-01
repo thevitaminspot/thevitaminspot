@@ -22,7 +22,7 @@ export function AccountButton({
   const mounted = useClientMounted();
   const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
-  const pillClass = `inline-flex h-10 items-center justify-center rounded-full border border-deep/18 bg-white/80 px-4 text-xs font-medium tracking-[0.02em] text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep hover:bg-deep hover:text-cream active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep ${className}`;
+  const pillClass = `inline-flex h-10 items-center justify-center rounded-full border border-deep/16 bg-ivory px-4 text-xs font-medium tracking-[0.02em] text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep hover:bg-deep hover:text-cream active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep ${className}`;
 
   if (!clerkEnabled || !mounted) {
     return (

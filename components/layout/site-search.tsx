@@ -87,7 +87,7 @@ export function SiteSearch({
         Search vitamin packs and IV drips
       </label>
 
-      <div className="group flex h-10 items-center gap-2 rounded-full border border-deep/12 bg-white/75 px-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] transition-all duration-200 focus-within:border-deep/35 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(11,44,33,0.06)]">
+      <div className="group flex h-10 items-center gap-2 rounded-full border border-deep/12 bg-ivory/90 px-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition-all duration-200 focus-within:border-deep/35 focus-within:bg-white focus-within:shadow-[0_0_0_3px_rgba(11,44,33,0.06)]">
         <Search
           className="size-3.5 shrink-0 text-deep/45 transition-colors group-focus-within:text-deep"
           strokeWidth={1.75}
@@ -141,7 +141,7 @@ export function SiteSearch({
         <div
           id={listId}
           role="listbox"
-          className="animate-dropdown-in absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-deep/12 bg-white shadow-[0_20px_48px_-16px_rgba(8,21,15,0.2)]"
+          className="animate-dropdown-in absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-deep/12 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_20px_48px_-16px_rgba(8,21,15,0.2)]"
         >
           {hits.length === 0 ? (
             <p className="px-4 py-4 text-xs text-deep/60">

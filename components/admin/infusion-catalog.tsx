@@ -164,7 +164,7 @@ export function InfusionCatalog({
                           <button
                             type="button"
                             disabled={pending}
-                            className="cursor-pointer rounded-lg border border-deep/15 px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-40"
+                            className="cursor-pointer rounded-full border border-deep/15 bg-ivory px-3.5 py-1.5 text-xs font-medium text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition hover:border-deep/35 hover:bg-white active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
                             onClick={() => restore(item)}
                           >
                             Restore
@@ -172,7 +172,7 @@ export function InfusionCatalog({
                         ) : (
                           <button
                             type="button"
-                            className="cursor-pointer rounded-lg border border-deep/15 px-3 py-2 text-sm"
+                            className="cursor-pointer rounded-full border border-deep/15 bg-ivory px-3.5 py-1.5 text-xs font-medium text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition hover:border-deep/35 hover:bg-white active:scale-[0.97]"
                             onClick={() => openEdit(item.id)}
                           >
                             Edit
@@ -181,7 +181,7 @@ export function InfusionCatalog({
                         <button
                           type="button"
                           disabled={pending}
-                          className="cursor-pointer rounded-lg border border-red-200 px-3 py-2 text-sm text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                          className="cursor-pointer rounded-full border border-red-200/90 bg-ivory px-3.5 py-1.5 text-xs font-medium text-red-700 transition hover:border-red-300 hover:bg-red-50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
                           onClick={() => setDeleting(item)}
                         >
                           Delete

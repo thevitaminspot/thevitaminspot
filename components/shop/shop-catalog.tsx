@@ -50,7 +50,7 @@ export function ShopCatalog({ products }: { products: CatalogProduct[] }) {
 
   return (
     <div className="mt-10">
-      <div className="rounded-3xl border border-deep/10 bg-white/75 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-sm sm:p-5">
+      <div className="rounded-3xl border border-deep/10 bg-ivory/90 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_30px_-24px_rgba(11,44,33,0.16)] backdrop-blur-sm sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
           {/* Silky full-pill search bar */}
           <div className="min-w-0 flex-1 lg:max-w-md">
@@ -104,7 +104,7 @@ export function ShopCatalog({ products }: { products: CatalogProduct[] }) {
                   className={`inline-flex min-h-10 items-center rounded-full px-4 py-2 text-xs font-medium tracking-[-0.005em] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] ${interactiveControl} ${
                     active
                       ? "bg-deep text-cream shadow-[0_6px_16px_-8px_rgba(11,44,33,0.5)]"
-                      : "border border-deep/12 bg-white text-deep/70 hover:border-deep/35 hover:text-deep"
+                      : "border border-deep/12 bg-ivory text-deep/70 hover:border-deep/35 hover:bg-white hover:text-deep"
                   }`}
                 >
                   {option.label}
@@ -133,7 +133,7 @@ export function ShopCatalog({ products }: { products: CatalogProduct[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="mt-12 rounded-3xl border border-deep/10 bg-white/75 p-10 text-center">
+        <div className="mt-12 rounded-3xl border border-deep/10 bg-ivory p-10 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]">
           <p className="font-display text-3xl text-deep">Nothing matched.</p>
           <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-deep/65">
             Try another ingredient or benefit, or clear search to browse every pack.

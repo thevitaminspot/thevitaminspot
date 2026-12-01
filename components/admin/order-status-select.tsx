@@ -52,7 +52,7 @@ export function OrderStatusSelect({
           router.refresh();
         });
       }}
-      className="max-w-full rounded-lg border border-deep/15 bg-white px-2 py-1.5 text-xs text-deep"
+      className="max-w-full rounded-full border border-deep/15 bg-ivory px-3 py-1.5 text-xs font-medium text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] transition focus:border-deep/35 focus:bg-white focus:outline-none"
     >
       {steps.map((step) => (
         <option key={step} value={step}>

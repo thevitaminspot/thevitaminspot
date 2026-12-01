@@ -261,7 +261,7 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
           </div>
 
           <div
-            className="mt-5 flex rounded-xl border border-deep/12 bg-cream/40 p-1"
+            className="mt-5 flex rounded-full border border-deep/12 bg-cream/65 p-1"
             role="radiogroup"
             aria-label="Fulfillment method"
           >
@@ -279,10 +279,10 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
                   role="radio"
                   aria-checked={active}
                   onClick={() => setFulfillment(option.id)}
-                  className={`flex-1 rounded-lg px-3 py-2.5 text-center text-[11px] font-medium tracking-[0.12em] uppercase transition ${
+                  className={`flex-1 rounded-full px-3.5 py-2.5 text-center text-[11px] font-medium tracking-[0.12em] uppercase transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
                     active
-                      ? "bg-white text-deep shadow-[0_1px_2px_rgba(11,44,33,0.08)] ring-1 ring-deep/10"
-                      : "text-deep/55 hover:text-deep"
+                      ? "bg-white text-deep shadow-[0_2px_8px_-2px_rgba(11,44,33,0.14)] ring-1 ring-deep/8"
+                      : "text-deep/60 hover:text-deep"
                   }`}
                 >
                   {option.label}

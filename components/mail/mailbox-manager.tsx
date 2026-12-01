@@ -152,7 +152,7 @@ export function MailboxManager({ initialDomain }: { initialDomain: string }) {
         </p>
       ) : null}
 
-      <section className="rounded-2xl border border-deep/10 bg-white p-6">
+      <section className="rounded-2xl border border-deep/10 bg-ivory p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_32px_-24px_rgba(11,44,33,0.16)]">
         <h2 className="font-display text-2xl text-deep">Create mailbox</h2>
         <p className="mt-1 text-sm text-deep/65">
           New addresses receive and send on @{domain} with zero per-seat email cost.
@@ -163,32 +163,32 @@ export function MailboxManager({ initialDomain }: { initialDomain: string }) {
             value={localPart}
             onChange={(e) => setLocalPart(e.target.value)}
             placeholder="local part, e.g. concierge"
-            className="rounded-xl border border-deep/15 bg-cream/40 px-4 py-3 text-sm text-deep outline-none focus:border-deep focus:bg-white"
+            className="rounded-xl border border-deep/14 bg-cream/45 px-4 py-3 text-sm text-deep outline-none transition focus:border-deep/38 focus:bg-white focus:shadow-[0_0_0_3px_rgba(11,44,33,0.06)]"
           />
           <input
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             placeholder="Display name (optional)"
-            className="rounded-xl border border-deep/15 bg-cream/40 px-4 py-3 text-sm text-deep outline-none focus:border-deep focus:bg-white"
+            className="rounded-xl border border-deep/14 bg-cream/45 px-4 py-3 text-sm text-deep outline-none transition focus:border-deep/38 focus:bg-white focus:shadow-[0_0_0_3px_rgba(11,44,33,0.06)]"
           />
           <input
             type="email"
             value={userEmail}
             onChange={(e) => setUserEmail(e.target.value)}
             placeholder="Assign to Clerk login email (optional)"
-            className="rounded-xl border border-deep/15 bg-cream/40 px-4 py-3 text-sm text-deep outline-none focus:border-deep focus:bg-white sm:col-span-2"
+            className="rounded-xl border border-deep/14 bg-cream/45 px-4 py-3 text-sm text-deep outline-none transition focus:border-deep/38 focus:bg-white focus:shadow-[0_0_0_3px_rgba(11,44,33,0.06)] sm:col-span-2"
           />
           <button
             type="submit"
             disabled={saving}
-            className="rounded-xl bg-deep px-5 py-3 text-xs font-medium tracking-[0.16em] text-cream uppercase transition hover:bg-deep-hover disabled:opacity-50 sm:col-span-2"
+            className="rounded-full border border-deep bg-deep px-5 py-3 text-xs font-medium tracking-[0.16em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_8px_20px_-10px_rgba(11,44,33,0.4)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.98] disabled:opacity-50 sm:col-span-2"
           >
             {saving ? "Saving…" : "Create mailbox"}
           </button>
         </form>
       </section>
 
-      <section className="rounded-2xl border border-deep/10 bg-white p-6">
+      <section className="rounded-2xl border border-deep/10 bg-ivory p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_32px_-24px_rgba(11,44,33,0.16)]">
         <h2 className="font-display text-2xl text-deep">Assign team member</h2>
         <p className="mt-1 text-sm text-deep/65">
           Team members sign in via Clerk and only see their assigned mailboxes at <code>/mail</code>
@@ -201,7 +201,7 @@ export function MailboxManager({ initialDomain }: { initialDomain: string }) {
           <select
             value={assignBox}
             onChange={(e) => setAssignBox(e.target.value)}
-            className="rounded-xl border border-deep/15 bg-cream/40 px-4 py-3 text-sm text-deep outline-none focus:border-deep focus:bg-white"
+            className="rounded-xl border border-deep/14 bg-cream/45 px-4 py-3 text-sm text-deep outline-none transition focus:border-deep/38 focus:bg-white"
           >
             {mailboxes.map((box) => (
               <option key={box.localPart} value={box.localPart}>
@@ -215,12 +215,12 @@ export function MailboxManager({ initialDomain }: { initialDomain: string }) {
             value={assignEmail}
             onChange={(e) => setAssignEmail(e.target.value)}
             placeholder="member@gmail.com"
-            className="rounded-xl border border-deep/15 bg-cream/40 px-4 py-3 text-sm text-deep outline-none focus:border-deep focus:bg-white"
+            className="rounded-xl border border-deep/14 bg-cream/45 px-4 py-3 text-sm text-deep outline-none transition focus:border-deep/38 focus:bg-white focus:shadow-[0_0_0_3px_rgba(11,44,33,0.06)]"
           />
           <button
             type="submit"
             disabled={saving || !assignBox}
-            className="rounded-xl bg-deep px-4 py-3 text-xs font-medium tracking-[0.14em] text-cream uppercase transition hover:bg-deep-hover disabled:opacity-50"
+            className="rounded-full border border-deep bg-deep px-5 py-3 text-xs font-medium tracking-[0.14em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.97] disabled:opacity-50"
           >
             Assign
           </button>
@@ -228,14 +228,14 @@ export function MailboxManager({ initialDomain }: { initialDomain: string }) {
             type="button"
             disabled={saving || !assignBox || !assignEmail}
             onClick={(event) => assignMailbox(event, true)}
-            className="rounded-xl border border-deep/15 px-4 py-3 text-xs font-medium tracking-[0.14em] text-deep/75 uppercase transition hover:border-deep hover:text-deep disabled:opacity-50"
+            className="rounded-full border border-deep/16 bg-ivory px-5 py-3 text-xs font-medium tracking-[0.14em] text-deep/75 uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep/38 hover:bg-white hover:text-deep active:scale-[0.97] disabled:opacity-50"
           >
             Remove
           </button>
         </form>
       </section>
 
-      <section className="rounded-2xl border border-deep/10 bg-white p-6">
+      <section className="rounded-2xl border border-deep/10 bg-ivory p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_32px_-24px_rgba(11,44,33,0.16)]">
         <h2 className="font-display text-2xl text-deep">Active mailboxes</h2>
         {loading ? (
           <p className="mt-4 text-sm text-deep/60">Loading…</p>

@@ -9,6 +9,7 @@ import { findLocalAppointment } from "@/lib/local-store";
 import { confirmPaystackReturn } from "@/lib/payments";
 import { formatLagosLong } from "@/lib/datetime";
 import { site, whatsappHref } from "@/lib/site";
+import { formButtonSecondary } from "@/components/ui/form-styles";
 import { pageNarrow, pageShell, surfaceMuted } from "@/components/ui/layout-styles";
 
 export const metadata = { title: "Your appointment", robots: { index: false, follow: false } };
@@ -174,7 +175,7 @@ export default async function AppointmentPage({
           href={whatsappHref(
             `My Vitamin Spot booking is ${appointment.serviceName} on ${formatLagosLong(appointment.startsAt)}.`,
           )}
-          className="mt-6 inline-flex rounded-lg border border-deep/15 px-5 py-3 text-sm font-medium text-deep"
+          className={`${formButtonSecondary} mt-6`}
         >
           Share on WhatsApp
         </a>

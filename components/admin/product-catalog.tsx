@@ -248,12 +248,12 @@ export function ProductCatalog({
 
                       <div className="flex items-center justify-between gap-4 sm:justify-end">
                         <div className="flex items-center gap-2">
-                          <div className="flex items-center rounded-lg border border-deep/15 bg-white p-0.5">
+                          <div className="flex items-center rounded-full border border-deep/15 bg-ivory p-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
                             <button
                               type="button"
                               disabled={pending || product.stock <= 0}
                               onClick={() => handleAdjustStock(product, product.stock - 1)}
-                              className="flex size-6 cursor-pointer items-center justify-center rounded-md text-deep/70 hover:bg-tint disabled:cursor-not-allowed disabled:opacity-30"
+                              className="flex size-6 cursor-pointer items-center justify-center rounded-full text-deep/70 transition hover:bg-cream hover:text-deep active:scale-90 disabled:cursor-not-allowed disabled:opacity-30"
                               title="Reduce stock"
                             >
                               <Minus className="size-3" />
@@ -273,7 +273,7 @@ export function ProductCatalog({
                               type="button"
                               disabled={pending}
                               onClick={() => handleAdjustStock(product, product.stock + 1)}
-                              className="flex size-6 cursor-pointer items-center justify-center rounded-md text-deep/70 hover:bg-tint disabled:cursor-not-allowed disabled:opacity-30"
+                              className="flex size-6 cursor-pointer items-center justify-center rounded-full text-deep/70 transition hover:bg-cream hover:text-deep active:scale-90 disabled:cursor-not-allowed disabled:opacity-30"
                               title="Add stock"
                             >
                               <Plus className="size-3" />
@@ -285,7 +285,7 @@ export function ProductCatalog({
                             disabled={pending}
                             onClick={() => handleToggleActive(product)}
                             title={isHidden ? "Make visible in store" : "Hide from store"}
-                            className={`cursor-pointer rounded-lg p-2 transition disabled:cursor-not-allowed ${
+                            className={`cursor-pointer rounded-full p-2 transition-all duration-200 active:scale-[0.95] disabled:cursor-not-allowed ${
                               isHidden
                                 ? "bg-deep/10 text-deep/60 hover:bg-deep/20"
                                 : "bg-sage/20 text-deep hover:bg-sage/30"
