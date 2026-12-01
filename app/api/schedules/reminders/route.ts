@@ -11,6 +11,7 @@ import { invalidateAvailabilityCache, redisAcquireOnce } from "@/lib/redis";
 import { site } from "@/lib/site";
 
 const STALE_PENDING_MS = 24 * 60 * 60 * 1000;
+const MAIL_TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const REMINDER_WINDOW_START_MS = 23 * 60 * 60 * 1000;
 const REMINDER_WINDOW_END_MS = 24 * 60 * 60 * 1000;
 
@@ -66,8 +67,9 @@ export const POST = handleSchedule(async (metadata) => {
     }
   }
 
-  // 2. Auto-expire abandoned unpaid PENDING bookings and orders older than 24 hours.
-  const [expiredAppointments, expiredOrders] = await Promise.all([
+  // 2. Auto-expire abandoned unpaid PENDING bookings/orders (>24h) and purge old webmail Trash (>30d).
+  const trashCutoff = new Date(now - MAIL_TRASH_RETENTION_MS);
+  const [expiredAppointments, expiredOrders, purgedMail] = await Promise.all([
     prisma.appointment.updateMany({
       where: {
         status: "PENDING",
@@ -90,6 +92,14 @@ export const POST = handleSchedule(async (metadata) => {
         notes: "Automatically expired after 24h without completed payment.",
       },
     }),
+    prisma.mailMessage
+      .deleteMany({
+        where: {
+          folder: "TRASH",
+          updatedAt: { lt: trashCutoff },
+        },
+      })
+      .catch(() => ({ count: 0 })),
   ]);
 
   if (expiredAppointments.count > 0) {
@@ -97,6 +107,6 @@ export const POST = handleSchedule(async (metadata) => {
   }
 
   console.info(
-    `[schedule:lounge-maintenance] run=${metadata.executionId} reminders=${remindersSent} expiredAppointments=${expiredAppointments.count} expiredOrders=${expiredOrders.count}`,
+    `[schedule:lounge-maintenance] run=${metadata.executionId} reminders=${remindersSent} expiredAppointments=${expiredAppointments.count} expiredOrders=${expiredOrders.count} purgedMail=${purgedMail.count}`,
   );
 });

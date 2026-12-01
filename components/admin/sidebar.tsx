@@ -10,6 +10,7 @@ import {
   CircleHelp,
   Clock3,
   Droplets,
+  Inbox,
   LayoutDashboard,
   Mail,
   Menu,
@@ -40,6 +41,7 @@ const primaryLinks: NavLink[] = [
   { href: "/admin/customers", label: "Customers", icon: Users, group: "Shop" },
   { href: "/admin/products", label: "Products", icon: Package, group: "Shop" },
   { href: "/admin/messages", label: "Messages", icon: Mail, group: "Inbox" },
+  { href: "/mail", label: "Webmail", icon: Inbox, group: "Inbox" },
 ];
 
 /** Infrequent setup — tucked behind Settings. */

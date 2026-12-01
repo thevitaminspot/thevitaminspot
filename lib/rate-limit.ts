@@ -32,6 +32,10 @@ export const RATE_POLICIES = {
   webhook: { limit: 180, windowMs: 60_000, protect: false },
   /** Failed webhook auth (signature / parse) */
   webhookReject: { limit: 30, windowMs: 60_000, protect: false },
+  /** Webmail outbound sends per user (protects Resend quota) */
+  mailSend: { limit: 25, windowMs: 10 * 60_000, protect: false },
+  /** Webmail list/mutation bursts per user */
+  mailMutate: { limit: 120, windowMs: 60_000, protect: false },
   /** Generic fallback */
   default: { limit: 8, windowMs: 60_000, protect: false },
 } as const;
