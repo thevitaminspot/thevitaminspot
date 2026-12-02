@@ -103,9 +103,9 @@ export default async function AdminPage() {
         _sum: { amount: true },
         _count: true,
       }),
-      prisma.appointment.count({ where: { status: "PENDING" } }),
+      prisma.appointment.count({ where: { status: "PENDING", payment: { status: "PAID" } } }),
       prisma.appointment.findMany({
-        where: { status: "CONFIRMED", startsAt: { gte: start } },
+        where: { status: "CONFIRMED", payment: { status: "PAID" }, startsAt: { gte: start } },
         select: {
           id: true,
           name: true,

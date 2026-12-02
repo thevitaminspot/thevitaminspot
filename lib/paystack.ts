@@ -67,7 +67,13 @@ export async function verifyPaystackTransaction(reference: string) {
   const payload = (await response.json()) as {
     status: boolean;
     message: string;
-    data?: { status: string; amount: number; currency: string; reference: string };
+    data?: {
+      status: string;
+      amount: number;
+      currency: string;
+      reference: string;
+      metadata?: unknown;
+    };
   };
 
   if (!response.ok || !payload.status || !payload.data) {

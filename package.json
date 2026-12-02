@@ -15,6 +15,7 @@
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:wipe": "tsx prisma/wipe-keep-catalog.ts --confirm",
+    "db:wipe-unpaid-bookings": "tsx prisma/wipe-unpaid-bookings.ts --confirm",
     "db:studio": "prisma studio",
     "email:test": "node scripts/email-test.mjs",
     "env:prepare-vercel": "node scripts/prepare-vercel-env.mjs",

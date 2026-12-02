@@ -8,6 +8,7 @@ export function InfusionBooking({ drips }: { drips: CatalogInfusion[] }) {
   const searchParams = useSearchParams();
   const drip = searchParams.get("drip");
   const initialSlug = drip && drip.length > 0 ? drip : undefined;
+  const paymentCancelled = searchParams.get("payment") === "cancelled";
 
-  return <BookingFlow drips={drips} initialSlug={initialSlug} />;
+  return <BookingFlow drips={drips} initialSlug={initialSlug} paymentCancelled={paymentCancelled} />;
 }

@@ -377,12 +377,17 @@ export async function deleteInfusion(id: string) {
   if ("error" in prisma) return prisma;
   const existing = await prisma.infusionService.findUnique({ where: { id } });
   if (!existing) return { error: "Infusion not found." };
-  const booked = await prisma.appointment.count({ where: { serviceId: id } });
+  const booked = await prisma.appointment.count({
+    where: { serviceId: id, payment: { status: "PAID" } },
+  });
   if (booked > 0) {
     await prisma.infusionService.update({ where: { id }, data: { isActive: false } });
     refreshInfusions();
     return { ok: true as const, mode: "hidden" as const, bookings: booked };
   }
+  await prisma.appointment.deleteMany({
+    where: { serviceId: id, OR: [{ payment: null }, { payment: { status: { not: "PAID" } } }] },
+  });
   await prisma.infusionService.delete({ where: { id } });
   refreshInfusions();
   return { ok: true as const, mode: "deleted" as const };
@@ -530,6 +535,7 @@ export async function listAdminAppointments() {
   const prisma = await tryPrisma();
   if (!prisma) return [];
   const rows = await prisma.appointment.findMany({
+    where: { payment: { status: "PAID" } },
     select: {
       id: true,
       startsAt: true,

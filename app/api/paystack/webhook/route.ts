@@ -10,7 +10,14 @@ type PaystackEvent = {
     status?: string;
     amount?: number;
     currency?: string;
-    metadata?: { orderId?: string; appointmentId?: string; purpose?: string };
+    metadata?: {
+      orderId?: string;
+      appointmentId?: string;
+      purpose?: string;
+      accessToken?: string;
+      draftPayload?: string;
+      draftSig?: string;
+    };
   };
 };
 
