@@ -200,7 +200,11 @@ export async function listManagedInfusions() {
   if (!prisma) return null;
   const rows = await prisma.infusionService.findMany({
     orderBy: { name: "asc" },
-    include: { _count: { select: { appointments: true } } },
+    include: {
+      _count: {
+        select: { appointments: { where: { payment: { status: "PAID" } } } },
+      },
+    },
   });
   return rows.map((row) => ({
     id: row.id,

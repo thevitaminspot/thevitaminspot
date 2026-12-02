@@ -27,10 +27,11 @@ export const POST = handleSchedule(async (metadata) => {
   const windowStart = new Date(now + REMINDER_WINDOW_START_MS);
   const windowEnd = new Date(now + REMINDER_WINDOW_END_MS);
 
-  // 1. Send 24-hour reminders for confirmed upcoming IV lounge sessions.
+  // 1. Send 24-hour reminders for confirmed upcoming IV lounge sessions with paid deposits.
   const upcoming = await prisma.appointment.findMany({
     where: {
       status: "CONFIRMED",
+      payment: { status: "PAID" },
       startsAt: { gte: windowStart, lt: windowEnd },
     },
     include: { service: { select: { name: true, durationMin: true } } },
@@ -67,18 +68,12 @@ export const POST = handleSchedule(async (metadata) => {
     }
   }
 
-  // 2. Auto-expire abandoned unpaid PENDING bookings/orders (>24h) and purge old webmail Trash (>30d).
+  // 2. Purge any unpaid appointments, auto-expire abandoned unpaid PENDING orders (>24h), and purge old webmail Trash (>30d).
   const trashCutoff = new Date(now - MAIL_TRASH_RETENTION_MS);
-  const [expiredAppointments, expiredOrders, purgedMail] = await Promise.all([
-    prisma.appointment.updateMany({
+  const [purgedUnpaidAppointments, expiredOrders, purgedMail] = await Promise.all([
+    prisma.appointment.deleteMany({
       where: {
-        status: "PENDING",
-        createdAt: { lt: staleBefore },
         OR: [{ payment: null }, { payment: { status: { not: "PAID" } } }],
-      },
-      data: {
-        status: "CANCELLED",
-        notes: "Automatically expired after 24h without completed booking fee payment.",
       },
     }),
     prisma.order.updateMany({
@@ -102,11 +97,11 @@ export const POST = handleSchedule(async (metadata) => {
       .catch(() => ({ count: 0 })),
   ]);
 
-  if (expiredAppointments.count > 0) {
+  if (purgedUnpaidAppointments.count > 0) {
     await invalidateAvailabilityCache();
   }
 
   console.info(
-    `[schedule:lounge-maintenance] run=${metadata.executionId} reminders=${remindersSent} expiredAppointments=${expiredAppointments.count} expiredOrders=${expiredOrders.count} purgedMail=${purgedMail.count}`,
+    `[schedule:lounge-maintenance] run=${metadata.executionId} reminders=${remindersSent} purgedUnpaidAppointments=${purgedUnpaidAppointments.count} expiredOrders=${expiredOrders.count} purgedMail=${purgedMail.count}`,
   );
 });

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { ChevronLeft } from "lucide-react";
-import { createBooking, fetchSlots, resumeAppointmentDeposit } from "@/actions/booking";
+import { createBooking, fetchSlots } from "@/actions/booking";
 import { parseBookingDetails } from "@/lib/env";
 import { nairaLabel } from "@/lib/money";
 import type { CatalogInfusion } from "@/lib/catalog";
@@ -28,30 +28,6 @@ import { surfaceCard } from "@/components/ui/layout-styles";
 import { notifyError } from "@/lib/notify";
 
 type Slot = { start: string; end: string; label: string };
-
-function readBookingToken(key: string) {
-  try {
-    return sessionStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function writeBookingToken(key: string, token: string) {
-  try {
-    sessionStorage.setItem(key, token);
-  } catch {
-    /* private mode */
-  }
-}
-
-function clearBookingToken(key: string) {
-  try {
-    sessionStorage.removeItem(key);
-  } catch {
-    /* private mode */
-  }
-}
 
 const stepTitles = [
   "Choose a drip",
@@ -205,9 +181,11 @@ function ServiceList({
 export function BookingFlow({
   drips,
   initialSlug,
+  paymentCancelled = false,
 }: {
   drips: CatalogInfusion[];
   initialSlug?: string;
+  paymentCancelled?: boolean;
 }) {
   const [step, setStep] = useState(0);
   const [slug, setSlug] = useState(initialSlug ?? "");
@@ -306,34 +284,29 @@ export function BookingFlow({
       return;
     }
     if (paystack.busy) return;
-    const storageKey = `tvs-booking:${drip.slug}:${slot.start}`;
-    const savedToken = readBookingToken(storageKey);
-    const book = () =>
-      createBooking({
-        slug: drip.slug,
-        start: slot.start,
-        ...parsed.data,
-        payDeposit: true,
-      });
-    let result = await paystack.start(
-      () => (savedToken ? resumeAppointmentDeposit(savedToken) : book()),
+    await paystack.start(
+      () =>
+        createBooking({
+          slug: drip.slug,
+          start: slot.start,
+          ...parsed.data,
+          payDeposit: true,
+        }),
       {
         cancel: "stay",
-        cancelMessage: "Payment cancelled. Your booking details are still here when you’re ready.",
+        cancelMessage:
+          "Payment cancelled. No booking was created — your details are still here when you’re ready.",
       },
     );
-    if (result?.error && savedToken && /not found|cancelled|already taken place/i.test(result.error)) {
-      clearBookingToken(storageKey);
-      result = await paystack.start(book, {
-        cancel: "stay",
-        cancelMessage: "Payment cancelled. Your booking details are still here when you’re ready.",
-      });
-    }
-    if (result?.token) writeBookingToken(storageKey, result.token);
   }
 
   return (
     <div ref={formTopRef} className="mx-auto w-full min-w-0 scroll-mt-24">
+      {paymentCancelled ? (
+        <p className="mb-4 rounded-2xl border border-deep/12 bg-cream/60 px-4 py-3 text-sm text-deep/75">
+          Payment was cancelled. No booking was created — choose a time whenever you’re ready.
+        </p>
+      ) : null}
       <PaystackHandoff
         open={paystack.overlay !== null}
         title={paystack.overlay?.title}

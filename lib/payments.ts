@@ -1,6 +1,13 @@
 import "server-only";
-import { adminRecipientsExcluding } from "@/lib/admin-access";
-import { notifyBookingCancelled, notifyBookingDepositPaid } from "@/lib/booking-notify";
+import { adminEmails, adminRecipientsExcluding } from "@/lib/admin-access";
+import {
+  decodeBookingDraftMetadata,
+  deleteCachedBookingDraft,
+  readCachedBookingDraft,
+  type PendingBookingDraft,
+} from "@/lib/booking-draft";
+import { notifyBookingDepositPaid } from "@/lib/booking-notify";
+import { infusions as catalogInfusions } from "@/lib/catalog";
 import { formatLagosLong } from "@/lib/datetime";
 import { tryPrisma } from "@/lib/db";
 import {
@@ -22,7 +29,14 @@ export type PaystackWebhookCharge = {
   status: string;
   amount: number;
   currency: string;
-  metadata?: { orderId?: string; appointmentId?: string; purpose?: string };
+  metadata?: {
+    orderId?: string;
+    appointmentId?: string;
+    purpose?: string;
+    accessToken?: string;
+    draftPayload?: string;
+    draftSig?: string;
+  };
 };
 
 export type PaystackReturnOwner =
@@ -100,46 +114,29 @@ async function applySettlement(payment: PaymentWithRelations, outcome: "success"
   if (outcome === "failed") {
     if (payment.status === "PAID") return false;
 
-    const released = await prisma.$transaction(async (tx) => {
-      await tx.payment.update({
-        where: { id: payment.id },
-        data: { status: "FAILED" },
-      });
-
-      // Unpaid booking fees must not leave a held / successful booking.
+    const deletedUnpaidBooking = await prisma.$transaction(async (tx) => {
+      // Unpaid booking fees must never persist as bookings or reach admin.
       if (
         payment.purpose === "APPOINTMENT_DEPOSIT" &&
         payment.appointmentId &&
         payment.appointment?.status === "PENDING"
       ) {
-        const stamp = new Date().toISOString();
-        const releaseNote = `[Booking fee unpaid ${stamp}] Payment was not completed. Slot released.`;
-        await tx.appointment.update({
+        await tx.appointment.delete({
           where: { id: payment.appointmentId },
-          data: {
-            status: "CANCELLED",
-            notes: payment.appointment.notes?.trim()
-              ? `${releaseNote}\n\n${payment.appointment.notes.trim()}`
-              : releaseNote,
-          },
         });
         return true;
       }
 
+      await tx.payment.update({
+        where: { id: payment.id },
+        data: { status: "FAILED" },
+      });
+
       return false;
     });
 
-    if (released && payment.appointment) {
-      await notifyBookingCancelled({
-        to: payment.appointment.email,
-        name: payment.appointment.name,
-        serviceName: payment.appointment.service.name,
-        startsAt: payment.appointment.startsAt,
-        manageUrl: `${site.url}/appointments/${payment.appointment.accessToken}`,
-        reason: "Booking fee payment was not completed",
-      }).catch((error) => {
-        console.error("[paystack:email] unpaid booking cancel notice failed", error);
-      });
+    if (deletedUnpaidBooking) {
+      await invalidateAvailabilityCache();
     }
 
     return false;
@@ -427,6 +424,209 @@ async function resolvePaymentForWebhook(data: PaystackWebhookCharge) {
   return payment;
 }
 
+async function resolveTxUser(
+  tx: Prisma.TransactionClient,
+  profile: PendingBookingDraft["userProfile"],
+) {
+  if (!profile) return undefined;
+  const existing = await tx.user.findFirst({
+    where: { OR: [{ email: profile.email }, { clerkId: profile.clerkId }] },
+    select: { id: true },
+  });
+  if (existing) {
+    return { connect: { id: existing.id } };
+  }
+  const created = await tx.user.create({
+    data: {
+      email: profile.email,
+      name: profile.name,
+      clerkId: profile.clerkId,
+      role: adminEmails().includes(profile.email.toLowerCase()) ? "ADMIN" : "CUSTOMER",
+    },
+    select: { id: true },
+  });
+  return { connect: { id: created.id } };
+}
+
+/**
+ * Atomically materializes an Appointment + PAID Payment from a verified Paystack
+ * booking draft. Idempotent across concurrent webhook and return-page settlement.
+ */
+async function finalizePaidBookingFromDraft(input: {
+  reference: string;
+  amount: number;
+  currency: string;
+  draft: PendingBookingDraft;
+}) {
+  const prisma = await tryPrisma();
+  if (!prisma) return null;
+
+  const startsAt = new Date(input.draft.startsAt);
+  const endsAt = new Date(input.draft.endsAt);
+
+  const settled = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('appointments'))`;
+
+    const existingPayment = await tx.payment.findUnique({
+      where: { paystackReference: input.reference },
+      include: { appointment: { include: { service: true } } },
+    });
+    if (existingPayment?.appointment) {
+      return {
+        paymentId: existingPayment.id,
+        appointment: existingPayment.appointment,
+        created: false,
+        slotClash: false,
+      };
+    }
+
+    const existingAppointment = await tx.appointment.findUnique({
+      where: { accessToken: input.draft.accessToken },
+      include: { service: true, payment: true },
+    });
+    if (existingAppointment && existingAppointment.payment) {
+      return {
+        paymentId: existingAppointment.payment.id,
+        appointment: existingAppointment,
+        created: false,
+        slotClash: false,
+      };
+    }
+
+    let service = await tx.infusionService.findUnique({
+      where: { slug: input.draft.serviceSlug },
+    });
+    if (!service) {
+      const fallback = catalogInfusions.find((item) => item.slug === input.draft.serviceSlug);
+      if (!fallback) {
+        throw new Error(`Infusion service not found for slug: ${input.draft.serviceSlug}`);
+      }
+      service = await tx.infusionService.create({
+        data: {
+          name: fallback.name,
+          slug: fallback.slug,
+          tagline: fallback.tagline,
+          description: fallback.description,
+          benefits: fallback.benefits,
+          ingredients: fallback.ingredients,
+          durationMin: fallback.durationMin,
+          price: fallback.price,
+          deposit: fallback.deposit,
+          featured: fallback.featured,
+          image: fallback.image,
+        },
+      });
+    }
+
+    const clash = await tx.appointment.findFirst({
+      where: {
+        startsAt: { lt: endsAt },
+        endsAt: { gt: startsAt },
+        status: { in: ["CONFIRMED", "PENDING"] },
+        payment: { status: "PAID" },
+      },
+      select: { id: true },
+    });
+
+    const user = await resolveTxUser(tx, input.draft.userProfile);
+    const clashNote = clash
+      ? `[Slot clash at payment settlement ${new Date().toISOString()}] Another paid booking settled for this time. Contact guest to reschedule or refund.`
+      : null;
+    const notes = clashNote
+      ? input.draft.notes?.trim()
+        ? `${clashNote}\n\n${input.draft.notes.trim()}`
+        : clashNote
+      : input.draft.notes;
+
+    const appointment = await tx.appointment.create({
+      data: {
+        accessToken: input.draft.accessToken,
+        startsAt,
+        endsAt,
+        name: input.draft.name,
+        email: input.draft.email,
+        phone: input.draft.phone,
+        notes,
+        status: clash ? "PENDING" : "CONFIRMED",
+        service: { connect: { id: service.id } },
+        user,
+        payment: {
+          create: {
+            purpose: "APPOINTMENT_DEPOSIT",
+            status: "PAID",
+            amount: input.amount,
+            currency: input.currency || "NGN",
+            paystackReference: input.reference,
+          },
+        },
+      },
+      include: { service: true, payment: true },
+    });
+
+    return {
+      paymentId: appointment.payment!.id,
+      appointment,
+      created: true,
+      slotClash: Boolean(clash),
+    };
+  });
+
+  await deleteCachedBookingDraft(input.reference);
+
+  if (settled.created) {
+    await invalidateAvailabilityCache();
+  }
+
+  const shouldNotify = await claimSettlementNotifications(settled.paymentId);
+  if (shouldNotify) {
+    const appointment = settled.appointment;
+    if (settled.slotClash) {
+      await notifyAdminPaymentAlert(`Slot clash on paid booking: ${appointment.service.name}`, {
+        headline: "Paid booking needs rescheduling",
+        tone: "alert",
+        body: `${emailParagraph(`<strong>${escapeHtml(appointment.name)}</strong> paid <strong>${escapeHtml(formatNaira(input.amount))}</strong>, but the slot was taken during checkout. Contact them to reschedule or refund.`)}${emailDetailsCard([
+          { label: "Guest", value: `${escapeHtml(appointment.name)} · ${escapeHtml(appointment.email)}` },
+          { label: "Session", value: escapeHtml(appointment.service.name) },
+          { label: "Requested", value: escapeHtml(formatLagosLong(appointment.startsAt)) },
+          { label: "Deposit", value: escapeHtml(formatNaira(input.amount)) },
+        ])}`,
+        cta: { label: "Open bookings", href: `${site.url}/admin/appointments` },
+      });
+    } else {
+      try {
+        await notifyBookingDepositPaid({
+          to: appointment.email,
+          name: appointment.name,
+          serviceName: appointment.service.name,
+          startsAt: appointment.startsAt,
+          manageUrl: `${site.url}/appointments/${appointment.accessToken}`,
+          depositAmount: input.amount,
+          sessionPrice: appointment.service.price,
+        });
+      } catch (error) {
+        console.error("[paystack:email] booking deposit confirmation failed", error);
+      }
+
+      const adminMail = await sendAdminMail({
+        to: adminRecipientsExcluding(appointment.email),
+        subject: `Deposit paid: ${appointment.service.name}`,
+        headline: "Booking deposit received",
+        body: `${emailParagraph(`<strong>${escapeHtml(appointment.name)}</strong> paid a deposit.`)}${emailDetailsCard([
+          { label: "Session", value: escapeHtml(appointment.service.name) },
+          { label: "When", value: escapeHtml(formatLagosLong(appointment.startsAt)) },
+          { label: "Deposit", value: escapeHtml(formatNaira(input.amount)) },
+        ])}`,
+        cta: { label: "Open bookings", href: `${site.url}/admin/appointments` },
+      });
+      if (!adminMail.ok) {
+        console.error("[paystack:email] admin deposit notification failed", adminMail.error);
+      }
+    }
+  }
+
+  return settled;
+}
+
 export async function handlePaystackWebhookCharge(data: PaystackWebhookCharge) {
   const prisma = await tryPrisma();
   if (!prisma) {
@@ -437,8 +637,60 @@ export async function handlePaystackWebhookCharge(data: PaystackWebhookCharge) {
   const payment = await resolvePaymentForWebhook(data);
 
   if (!payment) {
+    const draft =
+      decodeBookingDraftMetadata(data.metadata) ?? (await readCachedBookingDraft(data.reference));
+
+    if (draft) {
+      if (data.status === "failed") {
+        await deleteCachedBookingDraft(data.reference);
+        return { ok: true as const, ignored: true as const };
+      }
+
+      if (data.status !== "success") {
+        return { ok: true as const, ignored: true as const };
+      }
+
+      const receivedCurrency = data.currency || "NGN";
+      if (data.amount !== draft.deposit || receivedCurrency !== "NGN") {
+        console.error(
+          "[paystack:webhook] draft amount mismatch",
+          data.reference,
+          "expected",
+          draft.deposit,
+          "NGN",
+          "got",
+          data.amount,
+          receivedCurrency,
+        );
+        await notifyAdminPaymentAlert(`Paystack amount mismatch: ${data.reference}`, {
+          headline: "Paystack amount mismatch",
+          tone: "alert",
+          body: emailDetailsCard([
+            { label: "Reference", value: escapeHtml(data.reference) },
+            { label: "Expected", value: `${escapeHtml(formatNaira(draft.deposit))} NGN` },
+            {
+              label: "Received",
+              value: `${escapeHtml(String(data.amount))} ${escapeHtml(receivedCurrency)}`,
+            },
+          ]),
+        });
+        return { ok: true as const, flagged: true as const };
+      }
+
+      await finalizePaidBookingFromDraft({
+        reference: data.reference,
+        amount: data.amount,
+        currency: receivedCurrency,
+        draft,
+      });
+      return { ok: true as const };
+    }
+
     console.info("[paystack:webhook] unknown reference", data.reference);
-    if (data.metadata?.orderId || data.metadata?.appointmentId) {
+    if (
+      data.status === "success" &&
+      (data.metadata?.orderId || data.metadata?.appointmentId || data.metadata?.purpose === "APPOINTMENT_DEPOSIT")
+    ) {
       await notifyAdminPaymentAlert("Paystack payment could not be matched", {
         headline: "Unmatched Paystack charge",
         tone: "alert",
@@ -560,18 +812,14 @@ export async function confirmPaystackReturn(
   if (!hasPaystack()) return { outcome: "skipped" };
 
   if (!reference && owner) {
+    if ("appointmentToken" in owner) {
+      return { outcome: "skipped" };
+    }
     const prisma = await tryPrisma();
     if (!prisma) return { outcome: "skipped" };
-    const pending = "orderToken" in owner
-      ? await prisma.payment.findFirst({
-          where: { order: { accessToken: owner.orderToken }, status: "PENDING" },
-        })
-      : await prisma.payment.findFirst({
-          where: {
-            appointment: { accessToken: owner.appointmentToken },
-            status: "PENDING",
-          },
-        });
+    const pending = await prisma.payment.findFirst({
+      where: { order: { accessToken: owner.orderToken }, status: "PENDING" },
+    });
     if (!pending?.paystackReference) return { outcome: "skipped" };
 
     try {
@@ -598,9 +846,78 @@ export async function confirmPaystackReturn(
       return { outcome: "error", message: "Checkout needs the database." };
     }
 
-    // Verify local payment ownership and pending state BEFORE calling Paystack's API.
+    // Check existing payment first (orders, or appointments already materialized by webhook).
     const payment = await loadPaymentByReference(reference);
     if (!payment) {
+      if (owner && "appointmentToken" in owner) {
+        const transaction = await verifyPaystackTransaction(reference);
+        const draft =
+          decodeBookingDraftMetadata(transaction.metadata) ??
+          (await readCachedBookingDraft(reference));
+
+        if (!draft) {
+          console.info("[paystack:return] unknown booking reference", reference);
+          return { outcome: "error", message: "Payment not found." };
+        }
+
+        if (draft.accessToken !== owner.appointmentToken) {
+          console.info("[paystack:return] booking draft owner mismatch", reference);
+          return { outcome: "skipped" };
+        }
+
+        const receivedCurrency = transaction.currency || "NGN";
+        const amountMatches = transaction.amount === draft.deposit;
+        const currencyMatches = receivedCurrency === "NGN";
+
+        if (transaction.status === "success" && amountMatches && currencyMatches) {
+          await finalizePaidBookingFromDraft({
+            reference,
+            amount: transaction.amount,
+            currency: receivedCurrency,
+            draft,
+          });
+          return { outcome: "paid" };
+        }
+
+        if (transaction.status === "success" && (!amountMatches || !currencyMatches)) {
+          console.error("[paystack:return] booking draft mismatch", {
+            reference,
+            expected: { amount: draft.deposit, currency: "NGN" },
+            received: { amount: transaction.amount, currency: receivedCurrency },
+          });
+          await notifyAdminPaymentAlert(`Paystack return mismatch: ${reference}`, {
+            headline: "Return amount mismatch",
+            tone: "alert",
+            body: emailDetailsCard([
+              { label: "Reference", value: escapeHtml(reference) },
+              {
+                label: "Paid",
+                value: `${escapeHtml(String(transaction.amount))} ${escapeHtml(receivedCurrency)}`,
+              },
+              {
+                label: "Expected",
+                value: `${escapeHtml(formatNaira(draft.deposit))} NGN`,
+              },
+            ]),
+          });
+          return {
+            outcome: "error",
+            message: "Payment amount could not be verified. Contact us if you were charged.",
+          };
+        }
+
+        if (DEFINITE_FAILURE.has(transaction.status)) {
+          await deleteCachedBookingDraft(reference);
+          return { outcome: "failed" };
+        }
+
+        if (IN_FLIGHT.has(transaction.status)) {
+          return { outcome: "pending" };
+        }
+
+        return { outcome: "pending" };
+      }
+
       console.info("[paystack:return] unknown reference", reference);
       return { outcome: "error", message: "Payment not found." };
     }

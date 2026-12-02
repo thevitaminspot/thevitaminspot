@@ -11,8 +11,6 @@ import {
 export const DEFAULT_SLOT_MIN = 45;
 export const DEFAULT_BUFFER_MIN = 15;
 export const MIN_BOOKING_LEAD_MS = 60 * 60 * 1000;
-/** Unpaid pending bookings only hold a chair for 20 minutes so abandoned checkouts release the slot. */
-export const PENDING_HOLD_MS = 20 * 60 * 1000;
 
 const RULES_CACHE_TTL_SEC = 10 * 60;
 const SLOTS_CACHE_TTL_SEC = 60;
@@ -123,17 +121,9 @@ export async function listSlots(
             ...(options?.excludeAppointmentId
               ? { id: { not: options.excludeAppointmentId } }
               : {}),
-            // Confirmed bookings and paid deposits always hold the chair.
-            // Unpaid pending holds expire after PENDING_HOLD_MS so abandoned Paystack popups release the slot.
-            OR: [
-              { status: "CONFIRMED" },
-              { status: "PENDING", payment: { status: "PAID" } },
-              {
-                status: "PENDING",
-                createdAt: { gte: new Date(Date.now() - PENDING_HOLD_MS) },
-                OR: [{ payment: null }, { payment: { status: "PENDING" } }],
-              },
-            ],
+            // Only bookings with a verified paid deposit hold a chair.
+            status: { in: ["CONFIRMED", "PENDING"] },
+            payment: { status: "PAID" },
           },
           select: { startsAt: true, endsAt: true },
         })

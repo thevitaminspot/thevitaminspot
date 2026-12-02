@@ -62,12 +62,12 @@ async function BookingsContent({
   const data = prisma
     ? await (async () => {
         const bookingsTotal = await prisma.appointment.count({
-          where: { email: profile.email },
+          where: { email: profile.email, payment: { status: "PAID" } },
         });
         const pages = totalPages(bookingsTotal);
         const page = clampPage(pageRaw, pages);
         const appointments = await prisma.appointment.findMany({
-          where: { email: profile.email },
+          where: { email: profile.email, payment: { status: "PAID" } },
           include: { service: true },
           orderBy: { startsAt: "desc" },
           skip: (page - 1) * PAGE_SIZE,

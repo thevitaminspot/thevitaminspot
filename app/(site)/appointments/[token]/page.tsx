@@ -1,11 +1,8 @@
 import Link from "next/link";
 import { AppointmentManager } from "@/components/booking/appointment-manager";
-import { PayDepositButton } from "@/components/booking/pay-deposit-button";
 import { PaystackReturnCleanup } from "@/components/ui/paystack-return-cleanup";
 import { RefreshWhilePending } from "@/components/ui/refresh-while-pending";
-import { findInfusion } from "@/lib/data";
 import { tryPrisma } from "@/lib/db";
-import { findLocalAppointment } from "@/lib/local-store";
 import { confirmPaystackReturn } from "@/lib/payments";
 import { formatLagosLong } from "@/lib/datetime";
 import { site, whatsappHref } from "@/lib/site";
@@ -15,24 +12,20 @@ import { pageNarrow, pageShell, surfaceMuted } from "@/components/ui/layout-styl
 export const metadata = { title: "Your appointment", robots: { index: false, follow: false } };
 export const instant = false;
 
-function bookingHeadline(status: string, depositPaid: boolean) {
+function bookingHeadline(status: string) {
   if (status === "CANCELLED") return "This booking was cancelled";
   if (status === "COMPLETED") return "Session done";
   if (status === "CONFIRMED") return "You’re booked";
-  if (depositPaid) return "Booking fee received";
-  return "Complete your booking";
+  return "Booking fee received";
 }
 
-function bookingNextStep(status: string, depositPaid: boolean, needsDeposit: boolean) {
+function bookingNextStep(status: string) {
   if (status === "CANCELLED") return "If this looks wrong, WhatsApp us and we’ll help.";
   if (status === "COMPLETED") return "Thanks for coming in.";
   if (status === "CONFIRMED") {
     return `Come a few minutes early. We’re at ${site.address.label}.`;
   }
-  if (needsDeposit && !depositPaid) {
-    return "Pay the booking fee to hold your slot. Cancellations are not free; the fee is non-refundable.";
-  }
-  return "We’ll confirm this slot shortly. You’ll get an email.";
+  return "Your booking fee has been received. Our team will reach out shortly to confirm your slot.";
 }
 
 export default async function AppointmentPage({
@@ -54,64 +47,98 @@ export default async function AppointmentPage({
         include: { service: true, payment: true },
       })
     : null;
-  const local = row ? null : await findLocalAppointment(token);
-  const paidDeposit = row?.payment?.status === "PAID";
-  const appointment = row
-    ? {
-        status: row.status,
-        serviceName: row.service.name,
-        serviceSlug: row.service.slug,
-        durationMin: row.service.durationMin,
-        deposit: row.service.deposit,
-        depositPaid: paidDeposit,
-        startsAt: row.startsAt,
-        name: row.name,
-        email: row.email,
-        showPayDeposit:
-          row.status === "PENDING" && !paidDeposit && row.service.deposit > 0,
-      }
-    : local
+  const appointment =
+    row && row.payment?.status === "PAID"
       ? {
-          status: local.status,
-          serviceName: local.serviceName,
-          serviceSlug: local.serviceSlug,
-          durationMin: (await findInfusion(local.serviceSlug))?.durationMin ?? 45,
-          deposit: (await findInfusion(local.serviceSlug))?.deposit,
-          depositPaid: false,
-          startsAt: new Date(local.startsAt),
-          name: local.name,
-          email: local.email,
+          status: row.status,
+          serviceName: row.service.name,
+          serviceSlug: row.service.slug,
+          durationMin: row.service.durationMin,
+          deposit: row.service.deposit,
+          depositPaid: true,
+          startsAt: row.startsAt,
+          name: row.name,
+          email: row.email,
         }
       : null;
 
   if (!appointment) {
+    const confirmingTransfer =
+      typeof reference === "string" && !paymentCancelled && paystackReturn.outcome === "pending";
+
+    if (confirmingTransfer) {
+      return (
+        <main className={`${pageNarrow} ${pageShell}`}>
+          <RefreshWhilePending active />
+          <p className="text-[11px] tracking-[0.28em] text-sage uppercase">Checking payment</p>
+          <h1 className="font-display mt-3 text-4xl leading-tight sm:text-5xl">
+            Confirming your booking fee
+          </h1>
+          <p className={`${surfaceMuted} mt-6 px-4 py-3 text-sm text-deep/70`}>
+            We’re waiting for Paystack to confirm your payment. This page will update automatically
+            once your booking is confirmed.
+          </p>
+        </main>
+      );
+    }
+
+    if (paymentCancelled || (typeof reference === "string" && paystackReturn.outcome === "failed")) {
+      return (
+        <main className={`${pageNarrow} ${pageShell} text-center`}>
+          <p className="text-[11px] tracking-[0.28em] text-deep/45 uppercase">Not booked</p>
+          <h1 className="font-display mt-3 text-4xl">Payment was not completed.</h1>
+          <p className="mt-3 text-sm text-deep/65">
+            {paymentCancelled
+              ? "Your payment was cancelled, so no booking was created."
+              : "Your booking fee payment did not go through, so no booking was created."}
+          </p>
+          <Link href="/infusions" className={`${formButtonSecondary} mt-6 inline-flex`}>
+            Book a session
+          </Link>
+        </main>
+      );
+    }
+
+    if (paystackReturn.outcome === "error") {
+      return (
+        <main className={`${pageNarrow} ${pageShell} text-center`}>
+          <p className="text-[11px] tracking-[0.28em] text-deep/45 uppercase">Payment check</p>
+          <h1 className="font-display mt-3 text-4xl">We couldn’t verify that payment.</h1>
+          <p className="mt-3 text-sm text-deep/65">{paystackReturn.message}</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/infusions" className={formButtonSecondary}>
+              Book a session
+            </Link>
+            <a
+              href={whatsappHref("Hi The Vitamin Spot, I need help checking my IV booking payment.")}
+              className={formButtonSecondary}
+            >
+              WhatsApp us
+            </a>
+          </div>
+        </main>
+      );
+    }
+
     return (
       <main className={`${pageNarrow} ${pageShell} text-center`}>
         <h1 className="font-display text-4xl">We can’t find that booking.</h1>
         <p className="mt-3 text-sm text-deep/60">Check the link from your email, or book again.</p>
-        <Link href="/book" className="mt-6 inline-flex text-sm font-medium text-deep underline underline-offset-2">
+        <Link
+          href="/infusions"
+          className="mt-6 inline-flex text-sm font-medium text-deep underline underline-offset-2"
+        >
           Book a session
         </Link>
       </main>
     );
   }
 
-  const needsDeposit =
-    Boolean("showPayDeposit" in appointment && appointment.showPayDeposit);
-  const confirmingDeposit =
-    needsDeposit && !paidDeposit && !paymentCancelled && paystackReturn.outcome === "pending";
-  const paymentNotCompleted =
-    needsDeposit &&
-    !paidDeposit &&
-    (paymentCancelled ||
-      (typeof reference === "string" && paystackReturn.outcome === "failed"));
-  const clearPaystackQuery =
-    typeof reference === "string" && paystackReturn.outcome !== "pending";
+  const clearPaystackQuery = typeof reference === "string";
 
   return (
     <main className={`${pageNarrow} ${pageShell}`}>
       <PaystackReturnCleanup active={clearPaystackQuery} />
-      <RefreshWhilePending active={confirmingDeposit} />
       <p className="text-[11px] tracking-[0.28em] text-sage uppercase">
         {appointment.status === "CANCELLED"
           ? "Cancelled"
@@ -122,38 +149,11 @@ export default async function AppointmentPage({
               : "Pending"}
       </p>
       <h1 className="font-display mt-3 text-4xl leading-tight sm:text-5xl">
-        {bookingHeadline(appointment.status, Boolean(appointment.depositPaid))}
+        {bookingHeadline(appointment.status)}
       </h1>
       <p className="mt-4 text-sm leading-relaxed text-deep/70">
-        {bookingNextStep(
-          appointment.status,
-          Boolean(appointment.depositPaid),
-          needsDeposit,
-        )}
+        {bookingNextStep(appointment.status)}
       </p>
-      {confirmingDeposit ? (
-        <p className={`${surfaceMuted} mt-4 px-4 py-3 text-sm text-deep/70`}>
-          Checking your payment… this page will update on its own.
-        </p>
-      ) : null}
-      {paymentNotCompleted && appointment.status !== "CANCELLED" ? (
-        <p className={`${surfaceMuted} mt-4 px-4 py-3 text-sm text-deep/70`}>
-          {paymentCancelled
-            ? "Payment was cancelled. Pay the booking fee below to hold this time."
-            : "Payment was not completed. Pay the booking fee below to hold this time."}
-        </p>
-      ) : null}
-      {appointment.status === "CANCELLED" &&
-      typeof reference === "string" &&
-      paystackReturn.outcome === "failed" ? (
-        <p className={`${surfaceMuted} mt-4 px-4 py-3 text-sm text-deep/70`}>
-          The booking fee was not paid, so this booking was released.{" "}
-          <Link href="/book" className="font-medium text-deep underline underline-offset-2">
-            Book again
-          </Link>{" "}
-          when you’re ready.
-        </p>
-      ) : null}
       <p className="mt-6 leading-8 text-deep">
         {appointment.serviceName}
         <br />
@@ -163,13 +163,6 @@ export default async function AppointmentPage({
           {appointment.name} · {appointment.email}
         </span>
       </p>
-      {appointment.status !== "CANCELLED" && needsDeposit ? (
-        <PayDepositButton
-          token={token}
-          deposit={appointment.deposit ?? 0}
-          disabled={confirmingDeposit}
-        />
-      ) : null}
       {appointment.status !== "CANCELLED" ? (
         <a
           href={whatsappHref(
@@ -186,8 +179,8 @@ export default async function AppointmentPage({
         serviceName={appointment.serviceName}
         startsAt={appointment.startsAt}
         status={appointment.status}
-        deposit={"deposit" in appointment ? appointment.deposit : undefined}
-        depositPaid={"depositPaid" in appointment ? appointment.depositPaid : undefined}
+        deposit={appointment.deposit}
+        depositPaid={appointment.depositPaid}
       />
     </main>
   );
