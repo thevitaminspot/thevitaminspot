@@ -222,7 +222,7 @@ export function senderLabel(
     item.direction === "OUTBOUND" ||
     (mailboxAddress && item.fromAddress.toLowerCase() === mailboxAddress.toLowerCase())
   ) {
-    return "me";
+    return "You";
   }
   return displayName(item.fromAddress);
 }
@@ -260,35 +260,37 @@ export function isMessageUnread(message: MailListItem, useThreads: boolean) {
     : message.folder === "INBOX" && message.direction === "INBOUND" && !message.readAt;
 }
 
-export function formatParticipants(message: MailListItem) {
+export function formatParticipants(message: MailListItem, activeFolder?: FolderKey) {
+  const isSentOrDraft = activeFolder
+    ? activeFolder === "sent" || activeFolder === "drafts"
+    : message.folder === "SENT" || message.folder === "DRAFTS";
+
   const participants =
     message.participants && message.participants.length > 0
       ? message.participants
-      : message.folder === "SENT" || message.folder === "DRAFTS"
+      : isSentOrDraft
         ? message.toAddresses
         : [message.fromAddress];
 
-  const participantLabel = (value: string) => (value === "me" ? "me" : displayName(value));
+  const participantLabel = (value: string) => (value === "me" ? "You" : displayName(value));
   const ordered = [
-    ...participants.filter((value) => value === "me"),
     ...participants.filter((value) => value !== "me"),
+    ...participants.filter((value) => value === "me"),
   ];
 
-  const primaryEmail =
-    message.folder === "SENT" || message.folder === "DRAFTS"
-      ? message.toAddresses[0] || ""
-      : ordered.find((value) => value !== "me") || message.fromAddress;
+  const primaryEmail = isSentOrDraft
+    ? message.toAddresses[0] || ""
+    : ordered.find((value) => value !== "me") || message.fromAddress;
 
-  const label =
-    message.folder === "SENT" || message.folder === "DRAFTS"
-      ? `To: ${
-          ordered
-            .filter((value) => value !== "me")
-            .map(participantLabel)
-            .slice(0, 3)
-            .join(", ") || "(no recipient)"
-        }`
-      : ordered.map(participantLabel).slice(0, 3).join(", ") || "(unknown sender)";
+  const label = isSentOrDraft
+    ? `To: ${
+        ordered
+          .filter((value) => value !== "me")
+          .map(participantLabel)
+          .slice(0, 3)
+          .join(", ") || "(no recipient)"
+      }`
+    : ordered.map(participantLabel).slice(0, 3).join(", ") || "(unknown sender)";
 
   return { label, primaryEmail };
 }

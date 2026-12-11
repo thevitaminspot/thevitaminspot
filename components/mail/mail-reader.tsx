@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type FormEvent, type RefObject } from "react";
+import { type FormEvent, type RefObject, useMemo, useState } from "react";
 import {
   Archive,
   ArrowLeft,
@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { brand } from "@/lib/brand";
 import { MAX_MAIL_ATTACHMENTS, parseMailAttachments } from "@/lib/mail-attachments";
-import { stripQuotedReply } from "@/lib/mailboxes";
+import { splitQuotedReply } from "@/lib/mailboxes";
 import { AttachmentList, PendingFileList } from "./mail-attachments-ui";
 import {
   type AccessibleMailbox,
@@ -139,6 +139,34 @@ export function MailReader({
   onRemoveReplyFile,
   onSubmitReply,
 }: MailReaderProps) {
+  const [quotedIds, setQuotedIds] = useState<Set<string>>(() => new Set());
+
+  function toggleQuoted(id: string) {
+    setQuotedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  const conversationOthers = useMemo(() => {
+    const myAddr = activeBox?.address?.toLowerCase();
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const item of thread) {
+      const candidates =
+        item.direction === "OUTBOUND" ? item.toAddresses : [item.fromAddress];
+      for (const addr of candidates) {
+        const lower = addr.toLowerCase();
+        if (!lower || lower === myAddr || seen.has(lower)) continue;
+        seen.add(lower);
+        list.push(addr);
+      }
+    }
+    return list;
+  }, [thread, activeBox?.address]);
+
   if (!reading && !loadingDetail) {
     return (
       <section
@@ -346,6 +374,18 @@ export function MailReader({
               <h2 className="font-display text-3xl leading-[1.15] text-deep sm:text-[2.15rem]">
                 {conversationSubject || "(no subject)"}
               </h2>
+              {conversationOthers.length > 0 ? (
+                <p className="mt-1.5 text-xs text-deep/55">
+                  Between{" "}
+                  <span className="font-medium text-deep">
+                    You ({activeBox?.address})
+                  </span>{" "}
+                  and{" "}
+                  <span className="font-medium text-deep">
+                    {conversationOthers.join(", ")}
+                  </span>
+                </p>
+              ) : null}
             </header>
 
             {/* Thread timeline */}
@@ -353,14 +393,14 @@ export function MailReader({
               {thread.map((item, index) => {
                 const expanded = expandedIds.has(item.id);
                 const showHtml = htmlIds.has(item.id);
+                const showQuoted = quotedIds.has(item.id);
                 const isLast = index === thread.length - 1;
                 const isMine = item.direction === "OUTBOUND";
                 const who = senderLabel(item, activeBox?.address);
-                const bodyText =
-                  thread.length > 1 && item.textBody
-                    ? stripQuotedReply(item.textBody)
-                    : item.textBody || "";
-                const avatarText = isMine ? "ME" : initialsOf(item.fromAddress);
+                const { body: bodyText, quoted: quotedText } = splitQuotedReply(
+                  item.textBody || "",
+                );
+                const avatarText = isMine ? "Y" : initialsOf(item.fromAddress);
 
                 if (!expanded) {
                   return (
@@ -368,7 +408,11 @@ export function MailReader({
                       key={item.id}
                       type="button"
                       onClick={() => onToggleExpanded(item.id)}
-                      className="flex w-full items-center gap-3 rounded-2xl border border-deep/10 bg-ivory/90 px-4 py-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 hover:border-deep/25 hover:bg-white"
+                      className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 hover:border-deep/25 ${
+                        isMine
+                          ? "border-deep/18 border-l-[3px] border-l-deep bg-tint/20 hover:bg-tint/30"
+                          : "border-deep/10 bg-ivory/90 hover:bg-white"
+                      }`}
                     >
                       <div
                         className={`flex size-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
@@ -378,8 +422,19 @@ export function MailReader({
                         {avatarText}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <p className="truncate text-sm font-medium text-deep">{who}</p>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <p className="truncate text-sm font-medium text-deep">{who}</p>
+                            <span
+                              className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em] uppercase ${
+                                isMine
+                                  ? "bg-deep text-cream"
+                                  : "border border-deep/12 bg-cream/80 text-deep/70"
+                              }`}
+                            >
+                              {isMine ? "Sent" : "Received"}
+                            </span>
+                          </div>
                           <span className="shrink-0 text-[11px] tabular-nums text-deep/45">
                             {formatWhen(item.createdAt)}
                           </span>
@@ -398,8 +453,10 @@ export function MailReader({
                 return (
                   <article
                     key={item.id}
-                    className={`rounded-2xl border bg-ivory px-4 py-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_32px_-24px_rgba(11,44,33,0.16)] sm:px-6 ${
-                      isMine ? "border-sage/45" : "border-deep/10"
+                    className={`rounded-2xl border px-4 py-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_32px_-24px_rgba(11,44,33,0.16)] sm:px-6 ${
+                      isMine
+                        ? "border-deep/20 border-l-[3px] border-l-deep bg-tint/20"
+                        : "border-deep/10 bg-ivory"
                     }`}
                   >
                     <div className="flex items-start gap-3.5">
@@ -418,21 +475,24 @@ export function MailReader({
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="text-sm font-semibold text-deep">{who}</p>
-                              {isMine ? (
-                                <span className="rounded-full bg-tint/70 px-2 py-0.5 text-[10px] font-semibold tracking-[0.12em] text-deep uppercase">
-                                  Sent
-                                </span>
-                              ) : (
-                                <span className="truncate text-xs text-deep/50">
-                                  {item.fromAddress}
-                                </span>
-                              )}
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-[0.1em] uppercase ${
+                                  isMine
+                                    ? "bg-deep text-cream"
+                                    : "border border-deep/12 bg-cream/80 text-deep/75"
+                                }`}
+                              >
+                                {isMine ? "Sent" : "Received"}
+                              </span>
+                              <span className="truncate text-xs text-deep/50">
+                                &lt;{item.fromAddress}&gt;
+                              </span>
                             </div>
                             <p className="mt-0.5 text-xs text-deep/52">
-                              To{" "}
+                              <span className="font-medium text-deep/70">To:</span>{" "}
                               {isMine
                                 ? item.toAddresses.join(", ") || "(none)"
-                                : activeBox?.address || item.toAddresses.join(", ")}
+                                : `You (${activeBox?.address || item.toAddresses.join(", ")})`}
                               {item.ccAddresses && item.ccAddresses.length > 0
                                 ? ` · Cc ${item.ccAddresses.join(", ")}`
                                 : ""}
@@ -440,6 +500,15 @@ export function MailReader({
                           </div>
 
                           <div className="flex items-center gap-0.5">
+                            {item.htmlBody ? (
+                              <button
+                                type="button"
+                                onClick={() => onToggleHtml(item.id)}
+                                className="mr-1 rounded-full border border-deep/14 bg-ivory px-2.5 py-0.5 text-[11px] font-medium text-deep/70 transition hover:border-deep/30 hover:bg-white hover:text-deep"
+                              >
+                                {showHtml ? "Plain text" : "HTML"}
+                              </button>
+                            ) : null}
                             <span className="pr-1.5 text-[11px] tabular-nums text-deep/48">
                               {formatFullWhen(item.createdAt)}
                             </span>
@@ -478,33 +547,6 @@ export function MailReader({
                         </div>
 
                         <div className="mt-4 border-t border-deep/[0.06] pt-4">
-                          {item.htmlBody ? (
-                            <div className="mb-3.5 inline-flex rounded-full border border-deep/12 bg-cream/60 p-0.5">
-                              <button
-                                type="button"
-                                onClick={() => showHtml && onToggleHtml(item.id)}
-                                className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                                  !showHtml
-                                    ? "bg-deep text-cream shadow-xs"
-                                    : "text-deep/65 hover:text-deep"
-                                }`}
-                              >
-                                Plain text
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => !showHtml && onToggleHtml(item.id)}
-                                className={`rounded-full px-3 py-1 text-[11px] font-medium transition ${
-                                  showHtml
-                                    ? "bg-deep text-cream shadow-xs"
-                                    : "text-deep/65 hover:text-deep"
-                                }`}
-                              >
-                                Rich HTML
-                              </button>
-                            </div>
-                          ) : null}
-
                           {showHtml && item.htmlBody ? (
                             <iframe
                               title={`Email HTML ${item.id}`}
@@ -513,9 +555,28 @@ export function MailReader({
                               className="min-h-[300px] w-full rounded-xl border border-deep/10 bg-white"
                             />
                           ) : (
-                            <pre className="whitespace-pre-wrap break-words font-sans text-[14.5px] leading-7 text-deep/90">
-                              {bodyText || "(empty message)"}
-                            </pre>
+                            <>
+                              <pre className="whitespace-pre-wrap break-words font-sans text-[14.5px] leading-7 text-deep/90">
+                                {bodyText || "(empty message)"}
+                              </pre>
+                              {quotedText ? (
+                                <div className="mt-3">
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleQuoted(item.id)}
+                                    className="inline-flex items-center gap-1 rounded-full border border-deep/14 bg-ivory px-2.5 py-0.5 text-[11px] font-medium text-deep/60 transition hover:border-deep/30 hover:bg-white hover:text-deep"
+                                    aria-expanded={showQuoted}
+                                  >
+                                    {showQuoted ? "Hide quoted reply" : "••• Quoted reply"}
+                                  </button>
+                                  {showQuoted ? (
+                                    <pre className="mt-2 whitespace-pre-wrap break-words border-l-2 border-deep/20 pl-3 font-sans text-xs leading-relaxed text-deep/55">
+                                      {quotedText}
+                                    </pre>
+                                  ) : null}
+                                </div>
+                              ) : null}
+                            </>
                           )}
 
                           {parsedAttachments.length > 0 ? (

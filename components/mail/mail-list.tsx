@@ -12,6 +12,7 @@ import {
   Star,
   Trash2,
 } from "lucide-react";
+import { cleanSnippetPreview } from "@/lib/mailboxes";
 import {
   type AccessibleMailbox,
   type BulkAction,
@@ -291,8 +292,15 @@ export function MailList({
               const isChecked = checked.has(key);
               const unread = isMessageUnread(message, useThreads);
               const count = message.messageCount || 1;
-              const { label: who, primaryEmail } = formatParticipants(message);
-              const preview = (message.snippet || "").trim();
+              const { label: who, primaryEmail } = formatParticipants(message, folder);
+              const rawPreview = cleanSnippetPreview(message.snippet);
+              const preview =
+                rawPreview &&
+                message.direction === "OUTBOUND" &&
+                folder !== "sent" &&
+                folder !== "drafts"
+                  ? `You: ${rawPreview}`
+                  : rawPreview;
               const active =
                 selectedThreadKey === message.threadKey || selectedId === message.id;
               const menuOpen = menuKey === key;
