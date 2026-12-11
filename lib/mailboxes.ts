@@ -89,23 +89,59 @@ function htmlToPreviewText(html: string) {
     .trim();
 }
 
-/** Strip quoted reply chains so snippets show only the new message line. */
-export function stripQuotedReply(text: string) {
+/**
+ * Split an email's plain-text body into the new reply (`body`) and the
+ * trailing quoted history (`quoted`). Handles CRLF and multiline-wrapped
+ * Gmail / Apple Mail / Outlook attribution headers.
+ */
+export function splitQuotedReply(text: string): {
+  body: string;
+  quoted: string;
+} {
+  const normalized = text.replace(/\r\n?/g, "\n");
   const patterns = [
-    /\nOn .{10,120} wrote:\s*\n/i,
-    /\n-{2,}\s*Original Message\s*-{2,}/i,
-    /\nFrom:\s+.+\nSent:\s+/i,
-    /\n________________________________\s*\n/,
+    /(?:^|\n)[ \t]*On [\s\S]{10,260}? wrote:[ \t]*(?:\n|$)/i,
+    /(?:^|\n)[ \t]*-{2,}[ \t]*Original Message[ \t]*-{2,}/i,
+    /(?:^|\n)[ \t]*From:[ \t]+.+\n[ \t]*(?:Sent|Date):[ \t]+/i,
+    /(?:^|\n)[ \t]*_{10,}[ \t]*(?:\n|$)/,
+    /(?:^|\n)[ \t]*Begin forwarded message:[ \t]*(?:\n|$)/i,
+    /\n\n[ \t]*>/,
   ];
-  let cut = text.length;
+  let cut = normalized.length;
   for (const pattern of patterns) {
-    const match = pattern.exec(text);
-    if (match?.index != null && match.index > 0 && match.index < cut) {
-      cut = match.index;
+    const match = pattern.exec(normalized);
+    if (match?.index != null && match.index < cut) {
+      const candidateHead = normalized.slice(0, match.index).trim();
+      if (candidateHead.length > 0) {
+        cut = match.index;
+      }
     }
   }
-  const head = text.slice(0, cut).trim();
-  return head || text.trim();
+  const body = normalized.slice(0, cut).trim();
+  const quoted = normalized.slice(cut).trim();
+  if (!body) return { body: normalized.trim(), quoted: "" };
+  return { body, quoted };
+}
+
+/** Strip quoted reply chains so snippets show only the new message line. */
+export function stripQuotedReply(text: string) {
+  return splitQuotedReply(text).body;
+}
+
+/**
+ * Clean single-line list snippets (including legacy rows stored before
+ * multiline quote stripping) so "On Fri, Dec 11 ... wrote:" never clutters
+ * the inbox preview.
+ */
+export function cleanSnippetPreview(snippet: string | null | undefined) {
+  if (!snippet) return "";
+  const stripped = stripQuotedReply(snippet).replace(/\s+/g, " ").trim();
+  const inlineAttribution =
+    /\s+On (?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),?\s+.{8,}/i.exec(stripped);
+  if (inlineAttribution?.index && inlineAttribution.index > 0) {
+    return stripped.slice(0, inlineAttribution.index).trim();
+  }
+  return stripped;
 }
 
 /** Pre-computed compact preview stored on the row so list endpoints never pull TOAST bodies. */

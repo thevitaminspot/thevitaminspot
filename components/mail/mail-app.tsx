@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   type FormEvent,
@@ -9,360 +10,41 @@ import {
   useRef,
   useState,
 } from "react";
+import { Menu, Pencil, RefreshCw, Search, Settings, X } from "lucide-react";
+import { toast } from "sonner";
+import { brand } from "@/lib/brand";
 import {
-  Archive,
-  ArrowLeft,
-  CheckSquare,
-  ChevronDown,
-  ChevronUp,
-  FileText,
-  Forward,
-  Inbox,
-  LayoutDashboard,
-  Mail,
-  MailOpen,
-  Menu,
-  MoreVertical,
-  Paperclip,
-  Pencil,
-  RefreshCw,
-  Reply,
-  ReplyAll,
-  Search,
-  Send,
-  Settings,
-  Square,
-  Star,
-  Trash2,
-  Users,
-  X,
-} from "lucide-react";
-import type { MailAttachment } from "@/lib/mail-attachments";
-import {
-  attachmentDownloadPath,
   MAX_MAIL_ATTACHMENT_BYTES,
   MAX_MAIL_ATTACHMENTS,
   MAX_MAIL_TOTAL_ATTACHMENT_BYTES,
-  parseMailAttachments,
 } from "@/lib/mail-attachments";
-import { stripQuotedReply, stripSubjectPrefix } from "@/lib/mailboxes";
+import { stripSubjectPrefix } from "@/lib/mailboxes";
+import { MailCompose } from "./mail-compose";
+import { MailList } from "./mail-list";
+import { MailReader } from "./mail-reader";
+import { MailSettingsView } from "./mail-settings";
+import { MailSidebar } from "./mail-sidebar";
+import {
+  type AccessibleMailbox,
+  buildForwardBody,
+  type BulkAction,
+  type FolderKey,
+  forwardSubject,
+  initialExpandedIds,
+  loadSettings,
+  type MailCounts,
+  type MailDetail,
+  type MailListItem,
+  type MailSettings,
+  MAX_DETAIL_CACHE,
+  type PendingFile,
+  replySubject,
+  selectionKey,
+  SETTINGS_KEY,
+  type ThreadItem,
+} from "./types";
 
-export type AccessibleMailbox = {
-  localPart: string;
-  label: string;
-  address: string;
-};
-
-type FolderKey =
-  | "inbox"
-  | "unread"
-  | "starred"
-  | "sent"
-  | "drafts"
-  | "archive"
-  | "all"
-  | "trash"
-  | "settings";
-
-type MailListItem = {
-  id: string;
-  mailbox: string;
-  direction: "INBOUND" | "OUTBOUND";
-  folder: "INBOX" | "SENT" | "DRAFTS" | "ARCHIVE" | "TRASH";
-  starred: boolean;
-  fromAddress: string;
-  toAddresses: string[];
-  ccAddresses?: string[];
-  bccAddresses?: string[];
-  subject: string;
-  snippet?: string | null;
-  hasAttachments?: boolean;
-  readAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  threadKey: string;
-  participants?: string[];
-  messageCount?: number;
-  unreadCount?: number;
-  latestAt?: string;
-};
-
-type MailDetail = MailListItem & {
-  textBody: string | null;
-  htmlBody: string | null;
-  attachments?: MailAttachment[] | null;
-};
-
-type ThreadItem = {
-  id: string;
-  direction: "INBOUND" | "OUTBOUND";
-  folder: string;
-  fromAddress: string;
-  toAddresses: string[];
-  ccAddresses?: string[];
-  subject: string;
-  textBody: string | null;
-  htmlBody: string | null;
-  hasAttachments?: boolean;
-  attachments?: MailAttachment[] | null;
-  createdAt: string;
-  readAt: string | null;
-  starred: boolean;
-};
-
-type MailSettings = {
-  compact: boolean;
-  markReadOnOpen: boolean;
-  defaultMailbox: string;
-};
-
-type PendingFile = {
-  id: string;
-  file: File;
-  name: string;
-  bytes: number;
-};
-
-const SETTINGS_KEY = "tvs-mail-settings";
-const MAX_DETAIL_CACHE = 25;
-
-const FOLDERS: Array<{
-  key: FolderKey;
-  label: string;
-  icon: typeof Inbox;
-  section: "main" | "more";
-}> = [
-  { key: "inbox", label: "Inbox", icon: Inbox, section: "main" },
-  { key: "unread", label: "Unread", icon: Mail, section: "main" },
-  { key: "starred", label: "Starred", icon: Star, section: "main" },
-  { key: "sent", label: "Sent", icon: Send, section: "main" },
-  { key: "drafts", label: "Drafts", icon: Pencil, section: "main" },
-  { key: "archive", label: "Archive", icon: Archive, section: "more" },
-  { key: "all", label: "All Mail", icon: MailOpen, section: "more" },
-  { key: "trash", label: "Trash", icon: Trash2, section: "more" },
-  { key: "settings", label: "Settings", icon: Settings, section: "more" },
-];
-
-function loadSettings(fallbackMailbox: string): MailSettings {
-  if (typeof window === "undefined") {
-    return { compact: false, markReadOnOpen: true, defaultMailbox: fallbackMailbox };
-  }
-  try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) {
-      return { compact: false, markReadOnOpen: true, defaultMailbox: fallbackMailbox };
-    }
-    const parsed = JSON.parse(raw) as Partial<MailSettings>;
-    return {
-      compact: Boolean(parsed.compact),
-      markReadOnOpen: parsed.markReadOnOpen !== false,
-      defaultMailbox: parsed.defaultMailbox || fallbackMailbox,
-    };
-  } catch {
-    return { compact: false, markReadOnOpen: true, defaultMailbox: fallbackMailbox };
-  }
-}
-
-function formatWhen(value: string) {
-  const date = new Date(value);
-  const now = new Date();
-  const sameDay =
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate();
-  if (sameDay) {
-    return new Intl.DateTimeFormat("en-NG", { hour: "numeric", minute: "2-digit" }).format(date);
-  }
-  if (date.getFullYear() === now.getFullYear()) {
-    return new Intl.DateTimeFormat("en-NG", { month: "short", day: "numeric" }).format(date);
-  }
-  return new Intl.DateTimeFormat("en-NG", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-}
-
-function formatFullWhen(value: string) {
-  return new Intl.DateTimeFormat("en-NG", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(value));
-}
-
-function displayName(email: string) {
-  const local = email.split("@")[0] || email;
-  return (
-    local
-      .replace(/[._+-]+/g, " ")
-      .replace(/\b\w/g, (c) => c.toUpperCase())
-      .trim() || email
-  );
-}
-
-function formatBytes(bytes: number) {
-  if (!bytes || bytes < 1024) return `${bytes || 0} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function replySubject(subject: string) {
-  return subject.toLowerCase().startsWith("re:") ? subject : `Re: ${subject}`;
-}
-
-function forwardSubject(subject: string) {
-  return /^(fwd|fw):/i.test(subject.trim()) ? subject : `Fwd: ${stripSubjectPrefix(subject)}`;
-}
-
-function buildForwardBody(item: {
-  fromAddress: string;
-  toAddresses: string[];
-  createdAt: string;
-  subject: string;
-  textBody?: string | null;
-  snippet?: string | null;
-}) {
-  const quoted = (item.textBody || item.snippet || "").trim();
-  return [
-    "",
-    "",
-    "---------- Forwarded message ---------",
-    `From: ${item.fromAddress}`,
-    `Date: ${formatFullWhen(item.createdAt)}`,
-    `Subject: ${item.subject}`,
-    `To: ${item.toAddresses.join(", ")}`,
-    "",
-    quoted,
-  ].join("\n");
-}
-
-function initialExpandedIds(items: ThreadItem[]) {
-  if (items.length <= 3) return new Set(items.map((item) => item.id));
-  const ids = new Set<string>();
-  if (items[0]) ids.add(items[0].id);
-  for (const item of items.slice(-2)) ids.add(item.id);
-  for (const item of items) {
-    if (item.direction === "INBOUND" && !item.readAt) ids.add(item.id);
-  }
-  return ids;
-}
-
-function senderLabel(
-  item: { direction: string; fromAddress: string },
-  mailboxAddress?: string,
-) {
-  if (
-    item.direction === "OUTBOUND" ||
-    (mailboxAddress && item.fromAddress.toLowerCase() === mailboxAddress.toLowerCase())
-  ) {
-    return "me";
-  }
-  return displayName(item.fromAddress);
-}
-
-function selectionKey(message: MailListItem) {
-  return message.threadKey || message.id;
-}
-
-function AttachmentList({
-  items,
-  messageId,
-}: {
-  items: MailAttachment[];
-  messageId: string;
-}) {
-  if (items.length === 0) return null;
-  return (
-    <ul className="space-y-2">
-      {items.map((item) => (
-        <li
-          key={item.publicId}
-          className="flex items-center gap-3 rounded-xl border border-deep/10 bg-cream/60 px-3 py-2"
-        >
-          <FileText className="size-4 shrink-0 text-deep/70" />
-          <div className="min-w-0 flex-1">
-            <a
-              href={attachmentDownloadPath(messageId, item)}
-              target="_blank"
-              rel="noreferrer"
-              className="block truncate text-sm font-medium text-deep hover:underline"
-            >
-              {item.filename}
-            </a>
-            <p className="text-[11px] text-deep/55">{formatBytes(item.bytes)}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function PendingFileList({
-  items,
-  onRemove,
-}: {
-  items: PendingFile[];
-  onRemove: (id: string) => void;
-}) {
-  if (items.length === 0) return null;
-  return (
-    <ul className="space-y-2">
-      {items.map((item) => (
-        <li
-          key={item.id}
-          className="flex items-center gap-3 rounded-xl border border-deep/10 bg-cream/60 px-3 py-2"
-        >
-          <FileText className="size-4 shrink-0 text-deep/70" />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm text-deep">{item.name}</p>
-            <p className="text-[11px] text-deep/55">
-              {formatBytes(item.bytes)} · sent via Resend (no cloud storage cost)
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onRemove(item.id)}
-            className="rounded-full p-1 text-deep/50 hover:bg-deep/10 hover:text-deep"
-            aria-label={`Remove ${item.name}`}
-          >
-            <X className="size-3.5" />
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function MailListSkeleton({ compact = false }: { compact?: boolean }) {
-  const pad = compact ? "py-2" : "py-3";
-  return (
-    <ul aria-busy="true" aria-label="Loading messages">
-      {[70, 56, 80, 62, 74, 52, 66].map((width, index) => (
-        <li key={index} className="border-b border-deep/6">
-          <div
-            className={`grid grid-cols-[28px_28px_minmax(0,1fr)_auto] items-center gap-2 px-3 ${pad} sm:grid-cols-[28px_28px_156px_minmax(0,1fr)_auto]`}
-          >
-            <div className="mx-auto size-4 animate-pulse rounded bg-deep/10" />
-            <div className="mx-auto size-4 animate-pulse rounded-full bg-deep/10" />
-            <div
-              className="hidden h-3.5 animate-pulse rounded bg-deep/10 sm:block"
-              style={{ width: `${55 + (index % 3) * 12}%` }}
-            />
-            <div
-              className="h-3.5 animate-pulse rounded bg-deep/8"
-              style={{ width: `${width}%` }}
-            />
-            <div className="h-3 w-10 animate-pulse rounded bg-deep/8" />
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
+export type { AccessibleMailbox };
 
 export function MailApp({
   initialMailboxes,
@@ -389,7 +71,7 @@ export function MailApp({
   const [messages, setMessages] = useState<MailListItem[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
-  const [counts, setCounts] = useState({ unread: 0, drafts: 0, archive: 0 });
+  const [counts, setCounts] = useState<MailCounts>({ unread: 0, drafts: 0, archive: 0 });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedThreadKey, setSelectedThreadKey] = useState<string | null>(null);
   const [checked, setChecked] = useState<Set<string>>(new Set());
@@ -419,8 +101,10 @@ export function MailApp({
   const [forwardOfId, setForwardOfId] = useState<string | null>(null);
   const [navOpen, setNavOpen] = useState(false);
   const [menuKey, setMenuKey] = useState<string | null>(null);
+
   const composeFileRef = useRef<HTMLInputElement>(null);
   const replyFileRef = useRef<HTMLInputElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   /** Session LRU cache of opened conversations — re-opening threads costs 0 API calls. */
   const detailCacheRef = useRef<Map<string, { detail: MailDetail; thread: ThreadItem[] }>>(
@@ -472,6 +156,7 @@ export function MailApp({
     } catch {
       /* ignore */
     }
+    toast.success("Preferences updated");
   }, []);
 
   const closeReading = useCallback(() => {
@@ -674,6 +359,32 @@ export function MailApp({
     [loadDetail, settings.markReadOnOpen],
   );
 
+  const openCompose = useCallback(
+    (options?: {
+      to?: string;
+      cc?: string;
+      bcc?: string;
+      subject?: string;
+      body?: string;
+      draftId?: string;
+      replyToId?: string;
+      forwardOfId?: string;
+    }) => {
+      setComposeTo(options?.to || "");
+      setComposeCc(options?.cc || "");
+      setComposeBcc(options?.bcc || "");
+      setShowCcBcc(Boolean(options?.cc || options?.bcc));
+      setComposeSubject(options?.subject || "");
+      setComposeBody(options?.body || "");
+      setComposeFiles([]);
+      setDraftId(options?.draftId || null);
+      setReplyToId(options?.replyToId || null);
+      setForwardOfId(options?.forwardOfId || null);
+      setComposeOpen(true);
+    },
+    [],
+  );
+
   const folderBadge = useMemo(
     () =>
       ({
@@ -691,7 +402,7 @@ export function MailApp({
 
     const remaining = MAX_MAIL_ATTACHMENTS - current.length;
     if (remaining <= 0) {
-      setError(`Up to ${MAX_MAIL_ATTACHMENTS} attachments per message.`);
+      toast.error(`Up to ${MAX_MAIL_ATTACHMENTS} attachments per message.`);
       return current;
     }
 
@@ -699,17 +410,16 @@ export function MailApp({
     let totalBytes = current.reduce((sum, item) => sum + item.bytes, 0);
     for (const file of selected) {
       if (file.size > MAX_MAIL_ATTACHMENT_BYTES) {
-        setError(`${file.name} is larger than 3.5MB.`);
+        toast.error(`${file.name} is larger than 3.5MB.`);
         return current;
       }
       totalBytes += file.size;
       if (totalBytes > MAX_MAIL_TOTAL_ATTACHMENT_BYTES) {
-        setError("Total attachments must stay under 4MB.");
+        toast.error("Total attachments must stay under 4MB.");
         return current;
       }
     }
 
-    setError(null);
     const staged: PendingFile[] = selected.map((file) => ({
       id: `${file.name}-${file.size}-${file.lastModified}-${Math.random().toString(36).slice(2, 8)}`,
       file,
@@ -719,29 +429,6 @@ export function MailApp({
     return [...current, ...staged].slice(0, MAX_MAIL_ATTACHMENTS);
   }
 
-  function openCompose(options?: {
-    to?: string;
-    cc?: string;
-    bcc?: string;
-    subject?: string;
-    body?: string;
-    draftId?: string;
-    replyToId?: string;
-    forwardOfId?: string;
-  }) {
-    setComposeTo(options?.to || "");
-    setComposeCc(options?.cc || "");
-    setComposeBcc(options?.bcc || "");
-    setShowCcBcc(Boolean(options?.cc || options?.bcc));
-    setComposeSubject(options?.subject || "");
-    setComposeBody(options?.body || "");
-    setComposeFiles([]);
-    setDraftId(options?.draftId || null);
-    setReplyToId(options?.replyToId || null);
-    setForwardOfId(options?.forwardOfId || null);
-    setComposeOpen(true);
-  }
-
   function openReplyAll(
     item: Pick<
       MailListItem,
@@ -749,8 +436,7 @@ export function MailApp({
     >,
   ) {
     const self = (activeBox?.address || "").toLowerCase();
-    const to =
-      item.direction === "INBOUND" ? item.fromAddress : item.toAddresses[0] || "";
+    const to = item.direction === "INBOUND" ? item.fromAddress : item.toAddresses[0] || "";
     const others = [
       ...(item.direction === "INBOUND" ? item.toAddresses : item.toAddresses.slice(1)),
       ...(item.ccAddresses || []),
@@ -779,7 +465,6 @@ export function MailApp({
   }
 
   async function openDraft(message: MailListItem) {
-    // Lazily load full draft textBody (keeps list endpoint payload tiny).
     try {
       const res = await fetch(`/api/mail/${message.id}?markRead=0`, {
         credentials: "same-origin",
@@ -817,94 +502,184 @@ export function MailApp({
   }
 
   /** Optimistic bulk actions — skips redundant GET /api/mail refetches to save Vercel + Neon cost. */
-  async function runBulk(
-    action: "archive" | "trash" | "inbox" | "delete" | "read" | "unread" | "star" | "unstar",
-    targets?: MailListItem[],
-  ) {
-    const selected =
-      targets || messages.filter((message) => checked.has(selectionKey(message)));
-    if (selected.length === 0 || !mailbox) return;
+  const runBulk = useCallback(
+    async (action: BulkAction, targets?: MailListItem[]) => {
+      const selected =
+        targets || messages.filter((message) => checked.has(selectionKey(message)));
+      if (selected.length === 0 || !mailbox) return;
 
-    setBulkBusy(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/mail/bulk", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mailbox,
-          action,
-          ids: selected.map((item) => item.id),
-          threadKeys: selected.map((item) => item.threadKey).filter(Boolean),
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Bulk action failed.");
-
-      const affectedKeys = new Set(selected.map(selectionKey));
-      for (const item of selected) detailCacheRef.current.delete(item.id);
-
-      const removesFromCurrentView =
-        action === "delete" ||
-        (action === "trash" && folder !== "trash") ||
-        (action === "archive" && folder !== "archive" && folder !== "all") ||
-        (action === "inbox" && (folder === "archive" || folder === "trash")) ||
-        (action === "read" && folder === "unread") ||
-        (action === "unstar" && folder === "starred");
-
-      if (removesFromCurrentView) {
-        setMessages((prev) => prev.filter((item) => !affectedKeys.has(selectionKey(item))));
-        if (selectedThreadKey && affectedKeys.has(selectedThreadKey)) closeReading();
-      } else {
-        setMessages((prev) =>
-          prev.map((item) => {
-            if (!affectedKeys.has(selectionKey(item))) return item;
-            if (action === "read") {
-              return { ...item, readAt: new Date().toISOString(), unreadCount: 0 };
-            }
-            if (action === "unread") {
-              return { ...item, readAt: null, unreadCount: Math.max(1, item.unreadCount || 1) };
-            }
-            if (action === "star") return { ...item, starred: true };
-            if (action === "unstar") return { ...item, starred: false };
-            return item;
+      setBulkBusy(true);
+      setError(null);
+      try {
+        const res = await fetch("/api/mail/bulk", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mailbox,
+            action,
+            ids: selected.map((item) => item.id),
+            threadKeys: selected.map((item) => item.threadKey).filter(Boolean),
           }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error || "Bulk action failed.");
+
+        const affectedKeys = new Set(selected.map(selectionKey));
+        for (const item of selected) detailCacheRef.current.delete(item.id);
+
+        const removesFromCurrentView =
+          action === "delete" ||
+          (action === "trash" && folder !== "trash") ||
+          (action === "archive" && folder !== "archive" && folder !== "all") ||
+          (action === "inbox" && (folder === "archive" || folder === "trash")) ||
+          (action === "read" && folder === "unread") ||
+          (action === "unstar" && folder === "starred");
+
+        if (removesFromCurrentView) {
+          setMessages((prev) => prev.filter((item) => !affectedKeys.has(selectionKey(item))));
+          if (selectedThreadKey && affectedKeys.has(selectedThreadKey)) closeReading();
+        } else {
+          setMessages((prev) =>
+            prev.map((item) => {
+              if (!affectedKeys.has(selectionKey(item))) return item;
+              if (action === "read") {
+                return { ...item, readAt: new Date().toISOString(), unreadCount: 0 };
+              }
+              if (action === "unread") {
+                return { ...item, readAt: null, unreadCount: Math.max(1, item.unreadCount || 1) };
+              }
+              if (action === "star") return { ...item, starred: true };
+              if (action === "unstar") return { ...item, starred: false };
+              return item;
+            }),
+          );
+        }
+
+        const unreadDelta = selected.reduce((sum, item) => {
+          const itemUnread =
+            item.unreadCount ??
+            (item.folder === "INBOX" && item.direction === "INBOUND" && !item.readAt ? 1 : 0);
+          if (action === "read" || action === "archive" || action === "trash" || action === "delete") {
+            return sum - itemUnread;
+          }
+          if (action === "unread" && itemUnread === 0) return sum + 1;
+          return sum;
+        }, 0);
+
+        setCounts((prev) => ({
+          unread: Math.max(0, prev.unread + unreadDelta),
+          drafts:
+            folder === "drafts" && (action === "trash" || action === "delete")
+              ? Math.max(0, prev.drafts - selected.length)
+              : prev.drafts,
+          archive:
+            action === "archive"
+              ? prev.archive + selected.length
+              : folder === "archive" &&
+                  (action === "inbox" || action === "trash" || action === "delete")
+                ? Math.max(0, prev.archive - selected.length)
+                : prev.archive,
+        }));
+
+        setChecked(new Set());
+
+        const labels: Record<BulkAction, string> = {
+          archive: "Archived",
+          trash: "Moved to Trash",
+          inbox: "Moved to Inbox",
+          delete: "Deleted permanently",
+          read: "Marked as read",
+          unread: "Marked as unread",
+          star: "Starred",
+          unstar: "Removed star",
+        };
+        toast.success(
+          selected.length > 1 ? `${labels[action]} (${selected.length})` : labels[action],
         );
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "Action failed.";
+        setError(msg);
+        toast.error(msg);
+      } finally {
+        setBulkBusy(false);
+      }
+    },
+    [checked, closeReading, folder, mailbox, messages, selectedThreadKey],
+  );
+
+  // Subtle keyboard shortcuts (ignored when typing in inputs/textareas/selects)
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      const inField =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+
+      if (event.key === "Escape") {
+        if (composeOpen) {
+          setComposeOpen(false);
+        } else if (menuKey) {
+          setMenuKey(null);
+        } else if (navOpen) {
+          setNavOpen(false);
+        } else if (reading && !inField) {
+          closeReading();
+        }
+        return;
       }
 
-      // Optimistically adjust folder badge counters without an extra DB round-trip.
-      const unreadDelta = selected.reduce((sum, item) => {
-        const itemUnread =
-          item.unreadCount ?? (item.folder === "INBOX" && item.direction === "INBOUND" && !item.readAt ? 1 : 0);
-        if (action === "read" || action === "archive" || action === "trash" || action === "delete") {
-          return sum - itemUnread;
+      if (inField || composeOpen) return;
+
+      if (event.key === "c") {
+        event.preventDefault();
+        openCompose();
+      } else if (event.key === "/") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (event.key === "e" && reading && detail) {
+        event.preventDefault();
+        void runBulk("archive", [detail]);
+      } else if ((event.key === "j" || event.key === "k") && !showingSettings && messages.length > 0) {
+        event.preventDefault();
+        const currentIndex = messages.findIndex(
+          (m) => m.threadKey === selectedThreadKey || m.id === selectedId,
+        );
+        const delta = event.key === "j" ? 1 : -1;
+        const nextIndex =
+          currentIndex === -1
+            ? event.key === "j"
+              ? 0
+              : messages.length - 1
+            : Math.min(messages.length - 1, Math.max(0, currentIndex + delta));
+        const nextMessage = messages[nextIndex];
+        if (nextMessage && nextMessage.folder !== "DRAFTS") {
+          openThread(nextMessage);
         }
-        if (action === "unread" && itemUnread === 0) return sum + 1;
-        return sum;
-      }, 0);
-
-      setCounts((prev) => ({
-        unread: Math.max(0, prev.unread + unreadDelta),
-        drafts:
-          folder === "drafts" && (action === "trash" || action === "delete")
-            ? Math.max(0, prev.drafts - selected.length)
-            : prev.drafts,
-        archive:
-          action === "archive"
-            ? prev.archive + selected.length
-            : folder === "archive" && (action === "inbox" || action === "trash" || action === "delete")
-              ? Math.max(0, prev.archive - selected.length)
-              : prev.archive,
-      }));
-
-      setChecked(new Set());
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Bulk action failed.");
-    } finally {
-      setBulkBusy(false);
+      }
     }
-  }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [
+    closeReading,
+    composeOpen,
+    detail,
+    menuKey,
+    messages,
+    navOpen,
+    openCompose,
+    openThread,
+    reading,
+    runBulk,
+    selectedId,
+    selectedThreadKey,
+    showingSettings,
+  ]);
 
   async function handleSend(event: FormEvent, asDraft = false) {
     event.preventDefault();
@@ -952,6 +727,8 @@ export function MailApp({
 
       if (selectedId) detailCacheRef.current.delete(selectedId);
 
+      toast.success(asDraft ? "Draft saved" : "Message sent");
+
       if (asDraft) {
         setFolder("drafts");
         await loadMessages(activeMailbox, "drafts", search, { clearCache: true });
@@ -972,7 +749,9 @@ export function MailApp({
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Send failed.");
+      const msg = err instanceof Error ? err.message : "Send failed.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSending(false);
     }
@@ -1009,8 +788,8 @@ export function MailApp({
       const sentMsg: MailDetail | undefined = data.message;
       setReplyText("");
       setReplyFiles([]);
+      toast.success("Reply sent");
 
-      // Append reply optimistically to the open thread (0 extra GET calls!).
       if (sentMsg) {
         if (selectedId) detailCacheRef.current.delete(selectedId);
         const appended: ThreadItem = {
@@ -1049,7 +828,9 @@ export function MailApp({
         );
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Reply failed.");
+      const msg = err instanceof Error ? err.message : "Reply failed.";
+      setError(msg);
+      toast.error(msg);
     } finally {
       setSending(false);
     }
@@ -1057,10 +838,10 @@ export function MailApp({
 
   async function toggleStar(message: MailListItem | ThreadItem) {
     const nextStarred = !message.starred;
-    // Optimistic update first.
+    const targetThreadKey = "threadKey" in message ? message.threadKey : selectedThreadKey;
     setMessages((prev) =>
       prev.map((item) =>
-        item.id === message.id || item.threadKey === selectedThreadKey
+        item.id === message.id || (targetThreadKey && item.threadKey === targetThreadKey)
           ? { ...item, starred: nextStarred }
           : item,
       ),
@@ -1076,11 +857,12 @@ export function MailApp({
       await patchMessage(message.id, { starred: nextStarred });
       detailCacheRef.current.delete(message.id);
     } catch (err) {
-      // Revert on failure.
       setMessages((prev) =>
         prev.map((item) => (item.id === message.id ? { ...item, starred: !nextStarred } : item)),
       );
-      setError(err instanceof Error ? err.message : "Could not update star.");
+      const msg = err instanceof Error ? err.message : "Could not update star.";
+      setError(msg);
+      toast.error(msg);
     }
   }
 
@@ -1109,8 +891,11 @@ export function MailApp({
         ...prev,
         unread: Math.max(0, prev.unread + (nextRead ? -1 : 1)),
       }));
+      toast.success(nextRead ? "Marked as read" : "Marked as unread");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update read state.");
+      const msg = err instanceof Error ? err.message : "Could not update read state.";
+      setError(msg);
+      toast.error(msg);
     }
   }
 
@@ -1126,6 +911,8 @@ export function MailApp({
       if (!res.ok) throw new Error(data?.error || "Delete failed.");
 
       detailCacheRef.current.delete(message.id);
+      toast.success(permanent ? "Deleted permanently" : "Moved to Trash");
+
       if (thread.length > 1 && selectedId) {
         const remaining = thread.filter((item) => item.id !== message.id);
         if (remaining.length > 0) {
@@ -1139,7 +926,9 @@ export function MailApp({
       );
       closeReading();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Delete failed.");
+      const msg = err instanceof Error ? err.message : "Delete failed.";
+      setError(msg);
+      toast.error(msg);
     }
   }
 
@@ -1195,1188 +984,299 @@ export function MailApp({
 
   if (mailboxes.length === 0) {
     return (
-      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-cream px-4 text-deep">
-        <p className="font-display text-3xl">No mailbox assigned</p>
-        <p className="text-center text-sm text-deep/70">
-          No @{domain} mailbox is assigned to {userEmail} yet.
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-[linear-gradient(180deg,#f8f5ef_0%,#f4efe4_100%)] px-6 text-center text-deep">
+        <div className="flex size-16 items-center justify-center rounded-2xl border border-deep/10 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_32px_-22px_rgba(11,44,33,0.18)]">
+          <Image src={brand.mark.src} alt="" width={36} height={36} className="size-9 object-contain" />
+        </div>
+        <h1 className="font-display text-3xl sm:text-4xl">No mailbox assigned</h1>
+        <p className="max-w-md text-sm leading-relaxed text-deep/65">
+          No <span className="font-medium text-deep">@{domain}</span> mailbox is assigned to{" "}
+          <span className="font-medium text-deep">{userEmail}</span> yet.
         </p>
-        {isAdmin ? (
+        <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+          {isAdmin ? (
+            <Link
+              href="/mail/manage"
+              className="rounded-full border border-deep bg-deep px-5 py-2.5 text-[11px] font-medium tracking-[0.16em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_16px_-10px_rgba(11,44,33,0.4)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.97]"
+            >
+              Manage Mailboxes
+            </Link>
+          ) : null}
           <Link
-            href="/mail/manage"
-            className="rounded-full border border-deep bg-deep px-5 py-2.5 text-xs font-medium tracking-[0.16em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_16px_-10px_rgba(11,44,33,0.4)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.97]"
+            href="/"
+            className="rounded-full border border-deep/16 bg-ivory px-5 py-2.5 text-[11px] font-medium tracking-[0.16em] text-deep uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition hover:border-deep/35 hover:bg-white"
           >
-            Manage Mailboxes
+            Back to site
           </Link>
-        ) : null}
+        </div>
       </div>
     );
   }
 
-  const rowPad = settings.compact ? "py-2" : "py-3";
-
-  const sidebar = (
-    <div className="flex h-full flex-col bg-deep text-cream">
-      <div className="px-4 pt-4">
-        <button
-          type="button"
-          onClick={() => {
-            openCompose();
-            setNavOpen(false);
-          }}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-cream bg-cream px-4 py-3 text-xs font-semibold tracking-[0.16em] text-deep uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_8px_20px_-10px_rgba(0,0,0,0.35)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:border-tint hover:bg-tint active:translate-y-0 active:scale-[0.97]"
-        >
-          <Pencil className="size-3.5" />
-          Compose
-        </button>
-      </div>
-
-      <nav className="mt-4 flex-1 space-y-0.5 overflow-y-auto px-3 pb-3">
-        {FOLDERS.filter((item) => item.section === "main").map((item) => {
-          const Icon = item.icon;
-          const active = folder === item.key;
-          const badge = folderBadge[item.key];
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => selectFolder(item.key)}
-              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm transition ${
-                active
-                  ? "bg-cream/14 font-medium text-cream shadow-[inset_0_0_0_1px_rgba(244,239,228,0.14)]"
-                  : "text-cream/65 hover:bg-cream/[0.06] hover:text-cream"
-              }`}
-            >
-              <span className="inline-flex items-center gap-3">
-                <Icon className={`size-4 ${active ? "text-sage" : "text-cream/45"}`} />
-                {item.label}
-              </span>
-              {badge ? (
-                <span className="rounded-full bg-sage/25 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-tint">
-                  {badge}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-
-        <p className="px-3 pb-1 pt-5 text-[10px] font-medium tracking-[0.22em] text-cream/40 uppercase">
-          More
-        </p>
-        {FOLDERS.filter((item) => item.section === "more").map((item) => {
-          const Icon = item.icon;
-          const active = folder === item.key;
-          const badge = folderBadge[item.key];
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => selectFolder(item.key)}
-              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm transition ${
-                active
-                  ? "bg-cream/14 font-medium text-cream shadow-[inset_0_0_0_1px_rgba(244,239,228,0.14)]"
-                  : "text-cream/65 hover:bg-cream/[0.06] hover:text-cream"
-              }`}
-            >
-              <span className="inline-flex items-center gap-3">
-                <Icon className={`size-4 ${active ? "text-sage" : "text-cream/45"}`} />
-                {item.label}
-              </span>
-              {badge ? (
-                <span className="text-xs tabular-nums text-cream/55">{badge}</span>
-              ) : null}
-            </button>
-          );
-        })}
-      </nav>
-
-      <div className="space-y-3 border-t border-cream/12 p-3.5">
-        <div>
-          <label className="mb-1.5 block px-1 text-[10px] font-medium tracking-[0.2em] text-cream/45 uppercase">
-            Mailbox
-          </label>
-          <select
-            value={activeMailbox}
-            onChange={(e) => changeMailbox(e.target.value)}
-            className="w-full rounded-xl border border-cream/15 bg-deep-hover px-3 py-2.5 text-xs text-cream outline-none focus:border-sage"
-          >
-            {mailboxes.map((box) => (
-              <option key={box.localPart} value={box.localPart} className="bg-deep text-cream">
-                {box.address}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {isAdmin ? (
-          <div className="grid grid-cols-2 gap-2">
-            <Link
-              href="/mail/manage"
-              className="flex items-center justify-center gap-1.5 rounded-full border border-cream/20 px-2.5 py-2 text-xs text-cream/85 transition-all duration-200 hover:border-cream/45 hover:bg-cream/10 hover:text-cream active:scale-[0.97]"
-            >
-              <Users className="size-3.5" />
-              Boxes
-            </Link>
-            <Link
-              href="/admin"
-              className="flex items-center justify-center gap-1.5 rounded-full border border-cream/20 px-2.5 py-2 text-xs text-cream/85 transition-all duration-200 hover:border-cream/45 hover:bg-cream/10 hover:text-cream active:scale-[0.97]"
-            >
-              <LayoutDashboard className="size-3.5" />
-              Admin
-            </Link>
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
-
   return (
-    <div className="flex h-[100dvh] flex-col overflow-hidden bg-cream text-deep">
-      <header className="grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-deep/10 bg-ivory/92 px-3 py-2.5 backdrop-blur-md sm:gap-4 sm:px-5">
-        <div className="flex items-center gap-2 sm:gap-3">
+    <div className="flex h-[100dvh] overflow-hidden bg-[linear-gradient(180deg,#f8f5ef_0%,#f4efe4_100%)] text-deep">
+      {/* Full-height botanical sidebar */}
+      <MailSidebar
+        mailboxes={mailboxes}
+        activeMailbox={activeMailbox}
+        activeBox={activeBox}
+        folder={folder}
+        folderBadge={folderBadge}
+        userEmail={userEmail}
+        isAdmin={isAdmin}
+        mobileOpen={navOpen}
+        onCloseMobile={() => setNavOpen(false)}
+        onSelectFolder={selectFolder}
+        onChangeMailbox={changeMailbox}
+        onCompose={() => openCompose()}
+      />
+
+      {/* Main workspace column */}
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        {/* Top utility command bar */}
+        <header className="flex h-14 shrink-0 items-center gap-2.5 border-b border-deep/8 bg-ivory/88 px-3 backdrop-blur-md sm:gap-3 sm:px-5">
           <button
             type="button"
-            className="rounded-full p-2 text-deep/70 transition hover:bg-deep/6 active:scale-[0.95] lg:hidden"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-deep/12 bg-ivory px-3 py-1.5 text-xs font-medium text-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition hover:border-deep/30 hover:bg-white active:scale-[0.97] lg:hidden"
             onClick={() => setNavOpen(true)}
             aria-label="Open folders"
           >
-            <Menu className="size-5" />
+            <Menu className="size-4" aria-hidden />
+            <span className="hidden sm:inline">Folders</span>
           </button>
-          <div className="hidden items-center gap-2.5 sm:flex">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-deep font-wordmark text-lg text-cream">
-              V
-            </div>
-            <div className="leading-tight">
-              <p className="font-wordmark text-base font-medium text-deep">Vitamin Spot Mail</p>
-              <p className="text-[11px] text-deep/55">@{domain}</p>
-            </div>
-          </div>
-        </div>
 
-        <form
-          className="relative mx-auto w-full max-w-2xl"
-          onSubmit={(event) => {
-            event.preventDefault();
-            closeReading();
-            setChecked(new Set());
-            setLoadingList(true);
-            setSearch(query.trim());
-          }}
-        >
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-deep/45" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search conversations…"
-            className="w-full rounded-full border border-deep/12 bg-cream/70 py-2 pl-10 pr-8 text-sm text-deep outline-none transition placeholder:text-deep/45 focus:border-deep/35 focus:bg-white"
-          />
-          {query ? (
+          <form
+            className="relative flex-1 max-w-xl"
+            onSubmit={(event) => {
+              event.preventDefault();
+              closeReading();
+              setChecked(new Set());
+              if (folder === "settings") setFolder("inbox");
+              setLoadingList(true);
+              setSearch(query.trim());
+            }}
+          >
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-deep/40"
+              aria-hidden
+            />
+            <input
+              ref={searchInputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={`Search ${activeBox?.localPart || "mail"}@${domain}…`}
+              className="w-full rounded-full border border-deep/12 bg-cream/65 py-2 pl-10 pr-10 text-sm text-deep outline-none transition placeholder:text-deep/42 hover:border-deep/22 focus:border-deep/35 focus:bg-white focus:shadow-[0_0_0_3px_rgba(11,44,33,0.06)]"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setSearch("");
+                }}
+                aria-label="Clear search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-deep/45 transition hover:bg-deep/8 hover:text-deep"
+              >
+                <X className="size-3.5" />
+              </button>
+            ) : (
+              <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-deep/12 bg-ivory px-1.5 py-0.5 font-sans text-[10px] text-deep/40 sm:inline">
+                /
+              </kbd>
+            )}
+          </form>
+
+          <div className="ml-auto flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              onClick={() => {
-                setQuery("");
-                setSearch("");
-              }}
-              aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-deep/45 hover:text-deep"
+              onClick={() => void loadMessages(activeMailbox, folder, search, { clearCache: true })}
+              className="flex size-8 items-center justify-center rounded-full border border-transparent text-deep/60 transition hover:border-deep/10 hover:bg-white hover:text-deep active:scale-[0.95]"
+              title="Refresh"
+              aria-label="Refresh mail"
+            >
+              <RefreshCw className={`size-4 ${loadingList ? "animate-spin" : ""}`} />
+            </button>
+            <button
+              type="button"
+              onClick={() => selectFolder(showingSettings ? "inbox" : "settings")}
+              className={`flex size-8 items-center justify-center rounded-full border transition active:scale-[0.95] ${
+                showingSettings
+                  ? "border-deep/15 bg-tint/60 text-deep"
+                  : "border-transparent text-deep/60 hover:border-deep/10 hover:bg-white hover:text-deep"
+              }`}
+              title="Settings"
+              aria-label="Mail settings"
+            >
+              <Settings className="size-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => openCompose()}
+              className="inline-flex items-center gap-1.5 rounded-full border border-deep bg-deep px-3.5 py-1.5 text-[11px] font-medium tracking-[0.14em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition hover:bg-deep-hover active:scale-[0.97] lg:hidden"
+            >
+              <Pencil className="size-3" aria-hidden />
+              <span className="hidden sm:inline">Compose</span>
+            </button>
+          </div>
+        </header>
+
+        {/* Inline error banner */}
+        {error ? (
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-red-200/80 bg-red-50/90 px-4 py-2 text-xs text-red-800">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => setError(null)}
+              className="rounded-full p-1 transition hover:bg-red-100"
+              aria-label="Dismiss error"
             >
               <X className="size-3.5" />
             </button>
-          ) : null}
-        </form>
-
-        <div className="flex items-center justify-end gap-1.5">
-          <button
-            type="button"
-            onClick={() => void loadMessages(mailbox, folder, search, { clearCache: true })}
-            className="rounded-full p-2 text-deep/65 hover:bg-deep/6 hover:text-deep"
-            title="Refresh"
-          >
-            <RefreshCw className={`size-4 ${loadingList ? "animate-spin" : ""}`} />
-          </button>
-          <button
-            type="button"
-            onClick={() => selectFolder("settings")}
-            className="rounded-full p-2 text-deep/65 hover:bg-deep/6 hover:text-deep"
-            title="Settings"
-          >
-            <Settings className="size-4" />
-          </button>
-          <span
-            title={userEmail}
-            className="flex size-8 items-center justify-center rounded-full bg-deep text-xs font-semibold text-cream"
-          >
-            {(userEmail[0] || "V").toUpperCase()}
-          </span>
-        </div>
-      </header>
-
-      {error ? (
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-red-600/20 bg-red-50 px-4 py-2 text-sm text-red-800">
-          <span>{error}</span>
-          <button
-            type="button"
-            onClick={() => setError(null)}
-            className="rounded p-1 hover:bg-red-100"
-            aria-label="Dismiss error"
-          >
-            <X className="size-3.5" />
-          </button>
-        </div>
-      ) : null}
-
-      <div className="relative flex min-h-0 flex-1">
-        <aside className="hidden w-[236px] shrink-0 lg:block xl:w-[256px]">{sidebar}</aside>
-
-        {navOpen ? (
-          <div className="fixed inset-0 z-40 flex lg:hidden">
-            <button
-              type="button"
-              className="absolute inset-0 bg-deep/50 backdrop-blur-[2px]"
-              aria-label="Close folders"
-              onClick={() => setNavOpen(false)}
-            />
-            <aside className="relative z-10 flex h-full w-[280px] max-w-[85vw] flex-col bg-deep shadow-2xl">
-              <div className="flex items-center justify-between border-b border-cream/10 px-4 py-3 text-cream">
-                <p className="font-wordmark text-lg">Vitamin Spot Mail</p>
-                <button
-                  type="button"
-                  onClick={() => setNavOpen(false)}
-                  className="rounded-full p-1.5 text-cream/70 hover:bg-cream/10"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-              <div className="min-h-0 flex-1">{sidebar}</div>
-            </aside>
           </div>
         ) : null}
 
-        <div className="flex min-w-0 flex-1 bg-ivory">
-          <section
-            className={`min-h-0 min-w-0 overflow-y-auto ${
-              reading
-                ? "hidden w-full md:block md:w-[350px] md:shrink-0 md:border-r md:border-deep/10 xl:w-[400px]"
-                : "w-full"
-            }`}
-          >
-            <div className="sticky top-0 z-10 border-b border-deep/10 bg-ivory/95 backdrop-blur-md">
-              <div className="flex items-center justify-between px-3 py-2.5 sm:px-4">
-                <div className="flex min-w-0 items-center gap-2">
-                  {!showingSettings ? (
-                    <button
-                      type="button"
-                      onClick={toggleSelectAll}
-                      className="flex size-8 items-center justify-center rounded-full text-deep/60 hover:bg-deep/6"
-                      aria-label={allChecked ? "Deselect all" : "Select all"}
-                    >
-                      {allChecked ? (
-                        <CheckSquare className="size-4 text-deep" />
-                      ) : (
-                        <Square className="size-4" />
-                      )}
-                    </button>
-                  ) : null}
-                  <div className="min-w-0">
-                    <h1 className="truncate text-sm font-semibold capitalize text-deep">
-                      {folder === "all" ? "All Mail" : folder}
-                    </h1>
-                    <p className="truncate text-[11px] text-deep/55">
-                      {activeBox?.address}
-                      {counts.unread > 0 && (folder === "inbox" || folder === "unread")
-                        ? ` · ${counts.unread} unread`
-                        : ""}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openCompose()}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-deep px-3.5 py-1.5 text-xs font-medium text-cream lg:hidden"
-                >
-                  <Pencil className="size-3.5" />
-                  Compose
-                </button>
-              </div>
+        {/* Content region */}
+        <div className="flex min-h-0 flex-1 overflow-hidden">
+          {showingSettings ? (
+            <MailSettingsView
+              settings={settings}
+              mailboxes={mailboxes}
+              mailbox={activeMailbox}
+              userEmail={userEmail}
+              isAdmin={isAdmin}
+              onUpdateSettings={persistSettings}
+            />
+          ) : (
+            <>
+              <MailList
+                folder={folder}
+                activeBox={activeBox}
+                counts={counts}
+                messages={messages}
+                loadingList={loadingList}
+                loadingMore={loadingMore}
+                nextCursor={nextCursor}
+                search={search}
+                compact={settings.compact}
+                useThreads={useThreads}
+                selectedId={selectedId}
+                selectedThreadKey={selectedThreadKey}
+                checked={checked}
+                allChecked={allChecked}
+                someChecked={someChecked}
+                bulkBusy={bulkBusy}
+                menuKey={menuKey}
+                readingOnMobile={reading || loadingDetail}
+                onToggleSelectAll={toggleSelectAll}
+                onToggleChecked={toggleChecked}
+                onClearChecked={() => setChecked(new Set())}
+                onRunBulk={(action, targets) => void runBulk(action, targets)}
+                onOpenMessage={(message) => {
+                  setMenuKey(null);
+                  if (message.folder === "DRAFTS") {
+                    void openDraft(message);
+                  } else {
+                    openThread(message);
+                  }
+                }}
+                onToggleStar={(message) => void toggleStar(message)}
+                onSetMenuKey={setMenuKey}
+                onLoadMore={() =>
+                  nextCursor
+                    ? void loadMessages(activeMailbox, folder, search, { cursor: nextCursor })
+                    : undefined
+                }
+                onClearSearch={() => {
+                  setQuery("");
+                  setSearch("");
+                }}
+              />
 
-              {someChecked && !showingSettings ? (
-                <div className="flex flex-wrap items-center gap-1 border-t border-deep/8 bg-cream/60 px-3 py-1.5">
-                  <span className="px-2 text-xs font-medium text-deep/75">
-                    {checked.size} selected
-                  </span>
-                  <button
-                    type="button"
-                    disabled={bulkBusy}
-                    onClick={() => void runBulk("archive")}
-                    className="rounded-full p-2 text-deep/70 hover:bg-deep/8 disabled:opacity-50"
-                    title="Archive"
-                  >
-                    <Archive className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={bulkBusy}
-                    onClick={() => void runBulk(folder === "trash" ? "delete" : "trash")}
-                    className="rounded-full p-2 text-deep/70 hover:bg-deep/8 disabled:opacity-50"
-                    title={folder === "trash" ? "Delete forever" : "Trash"}
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={bulkBusy}
-                    onClick={() => void runBulk("read")}
-                    className="rounded-full p-2 text-deep/70 hover:bg-deep/8 disabled:opacity-50"
-                    title="Mark read"
-                  >
-                    <MailOpen className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={bulkBusy}
-                    onClick={() => void runBulk("unread")}
-                    className="rounded-full p-2 text-deep/70 hover:bg-deep/8 disabled:opacity-50"
-                    title="Mark unread"
-                  >
-                    <Mail className="size-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={bulkBusy}
-                    onClick={() => void runBulk("star")}
-                    className="rounded-full p-2 text-deep/70 hover:bg-deep/8 disabled:opacity-50"
-                    title="Star"
-                  >
-                    <Star className="size-4" />
-                  </button>
-                  {folder === "archive" || folder === "trash" ? (
-                    <button
-                      type="button"
-                      disabled={bulkBusy}
-                      onClick={() => void runBulk("inbox")}
-                      className="rounded-full p-2 text-deep/70 hover:bg-deep/8 disabled:opacity-50"
-                      title="Move to inbox"
-                    >
-                      <Inbox className="size-4" />
-                    </button>
-                  ) : null}
-                  <button
-                    type="button"
-                    onClick={() => setChecked(new Set())}
-                    className="ml-auto rounded-full px-3 py-1 text-xs font-medium text-deep/75 hover:bg-deep/8"
-                  >
-                    Clear
-                  </button>
-                </div>
-              ) : null}
-            </div>
-
-            {showingSettings ? (
-              <div className="mx-auto max-w-xl space-y-5 px-5 py-8 sm:px-8">
-                <div>
-                  <h2 className="font-display text-3xl text-deep">Mail Settings</h2>
-                  <p className="mt-1 text-sm text-deep/65">
-                    Saved locally in this browser. Trash auto-purges after 30 days.
-                  </p>
-                </div>
-
-                <label className="flex items-center justify-between gap-4 rounded-2xl border border-deep/10 bg-cream/50 px-4 py-3.5">
-                  <div>
-                    <p className="text-sm font-medium text-deep">Compact density</p>
-                    <p className="text-xs text-deep/60">Tighter rows in the conversation list</p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={settings.compact}
-                    onChange={(e) => persistSettings({ ...settings, compact: e.target.checked })}
-                    className="size-4 accent-deep"
-                  />
-                </label>
-
-                <label className="flex items-center justify-between gap-4 rounded-2xl border border-deep/10 bg-cream/50 px-4 py-3.5">
-                  <div>
-                    <p className="text-sm font-medium text-deep">Mark read on open</p>
-                    <p className="text-xs text-deep/60">
-                      Automatically mark conversations read when opened
-                    </p>
-                  </div>
-                  <input
-                    type="checkbox"
-                    checked={settings.markReadOnOpen}
-                    onChange={(e) =>
-                      persistSettings({ ...settings, markReadOnOpen: e.target.checked })
-                    }
-                    className="size-4 accent-deep"
-                  />
-                </label>
-
-                <label className="block space-y-2 rounded-2xl border border-deep/10 bg-cream/50 px-4 py-3.5">
-                  <div>
-                    <p className="text-sm font-medium text-deep">Default mailbox</p>
-                    <p className="text-xs text-deep/60">Opens this address when you visit /mail</p>
-                  </div>
-                  <select
-                    value={settings.defaultMailbox || mailbox}
-                    onChange={(e) =>
-                      persistSettings({ ...settings, defaultMailbox: e.target.value })
-                    }
-                    className="w-full rounded-xl border border-deep/14 bg-ivory px-3 py-2.5 text-sm text-deep outline-none transition focus:border-deep/38 focus:bg-white"
-                  >
-                    {mailboxes.map((box) => (
-                      <option key={box.localPart} value={box.localPart}>
-                        {box.address}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <div className="rounded-2xl border border-deep/10 bg-cream/50 px-4 py-3.5 text-sm text-deep/75">
-                  Signed in via Clerk as <span className="font-medium text-deep">{userEmail}</span>
-                </div>
-              </div>
-            ) : loadingList ? (
-              <MailListSkeleton compact={settings.compact} />
-            ) : messages.length === 0 ? (
-              <div className="flex flex-col items-center justify-center px-4 py-20 text-center">
-                <Mail className="mb-3 size-10 text-deep/25" />
-                <p className="text-sm text-deep/65">
-                  No {useThreads ? "conversations" : "drafts"} in{" "}
-                  {folder === "all" ? "All Mail" : folder}.
-                </p>
-              </div>
-            ) : (
-              <>
-                <ul>
-                  {messages.map((message) => {
-                    const key = selectionKey(message);
-                    const isChecked = checked.has(key);
-                    const unread = useThreads
-                      ? (message.unreadCount || 0) > 0
-                      : message.folder === "INBOX" &&
-                        message.direction === "INBOUND" &&
-                        !message.readAt;
-                    const count = message.messageCount || 1;
-                    const participants =
-                      message.participants && message.participants.length > 0
-                        ? message.participants
-                        : message.folder === "SENT" || message.folder === "DRAFTS"
-                          ? message.toAddresses
-                          : [message.fromAddress];
-                    const participantLabel = (value: string) =>
-                      value === "me" ? "me" : displayName(value);
-                    const orderedParticipants = [
-                      ...participants.filter((value) => value === "me"),
-                      ...participants.filter((value) => value !== "me"),
-                    ];
-                    const who =
-                      message.folder === "SENT" || message.folder === "DRAFTS"
-                        ? `To: ${orderedParticipants
-                            .filter((value) => value !== "me")
-                            .map(participantLabel)
-                            .slice(0, 3)
-                            .join(", ")}`
-                        : orderedParticipants.map(participantLabel).slice(0, 3).join(", ");
-                    const preview = message.snippet || "";
-                    const active =
-                      selectedThreadKey === message.threadKey || selectedId === message.id;
-                    const menuOpen = menuKey === key;
-
-                    return (
-                      <li key={key} className="group relative border-b border-deep/6">
-                        <div
-                          className={`grid cursor-pointer grid-cols-[28px_28px_minmax(0,1fr)_auto] items-center gap-1 px-2 ${rowPad} transition sm:grid-cols-[28px_28px_156px_minmax(0,1fr)_auto] sm:gap-2 sm:px-3 ${
-                            active
-                              ? "bg-tint/45"
-                              : isChecked
-                                ? "bg-tint/25"
-                                : unread
-                                  ? "bg-cream/85 shadow-[inset_3px_0_0_#0b2c21]"
-                                  : "hover:bg-cream/55"
-                          }`}
-                          onClick={() => {
-                            setMenuKey(null);
-                            if (message.folder === "DRAFTS") {
-                              void openDraft(message);
-                            } else {
-                              openThread(message);
-                            }
-                          }}
-                        >
-                          <button
-                            type="button"
-                            className="flex size-7 items-center justify-center rounded-full text-deep/45 hover:bg-deep/8 hover:text-deep"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              toggleChecked(key);
-                            }}
-                            aria-label={isChecked ? "Deselect" : "Select"}
-                          >
-                            {isChecked ? (
-                              <CheckSquare className="size-4 text-deep" />
-                            ) : (
-                              <Square className="size-4 opacity-60 group-hover:opacity-100" />
-                            )}
-                          </button>
-
-                          <button
-                            type="button"
-                            className="flex size-7 items-center justify-center rounded-full text-deep/45 hover:bg-deep/8"
-                            onClick={(event) => {
-                              event.stopPropagation();
-                              void toggleStar(message);
-                            }}
-                            aria-label={message.starred ? "Unstar" : "Star"}
-                          >
-                            <Star
-                              className={`size-4 ${
-                                message.starred
-                                  ? "fill-amber-500 text-amber-500"
-                                  : "group-hover:text-deep/75"
-                              }`}
-                            />
-                          </button>
-
-                          <p
-                            className={`hidden truncate text-sm sm:block ${
-                              unread ? "font-semibold text-deep" : "text-deep/80"
-                            }`}
-                          >
-                            {who || "(no recipient)"}
-                            {useThreads && count > 1 ? (
-                              <span className="ml-1.5 text-xs font-medium text-deep/50">
-                                {count}
-                              </span>
-                            ) : null}
-                          </p>
-
-                          <div className="min-w-0">
-                            <p className="truncate text-sm sm:hidden">
-                              <span className={unread ? "font-semibold text-deep" : "text-deep/80"}>
-                                {who || "(no recipient)"}
-                              </span>
-                              {useThreads && count > 1 ? (
-                                <span className="ml-1 text-xs text-deep/50">{count}</span>
-                              ) : null}
-                            </p>
-                            <p className="truncate text-sm">
-                              <span className={unread ? "font-semibold text-deep" : "text-deep/90"}>
-                                {message.subject || "(no subject)"}
-                              </span>
-                              {preview ? (
-                                <span className="text-deep/50">
-                                  {" — "}
-                                  {preview}
-                                </span>
-                              ) : null}
-                            </p>
-                          </div>
-
-                          <div className="relative flex shrink-0 items-center gap-1 pl-1">
-                            {message.hasAttachments ? (
-                              <Paperclip
-                                className="size-3.5 text-deep/45"
-                                aria-label="Has attachments"
-                              />
-                            ) : null}
-                            <span
-                              className={`min-w-[3.25rem] text-right text-[11px] tabular-nums ${
-                                unread ? "font-semibold text-deep" : "text-deep/50"
-                              } ${menuOpen ? "hidden sm:inline" : "group-hover:hidden"}`}
-                            >
-                              {formatWhen(
-                                message.latestAt || message.updatedAt || message.createdAt,
-                              )}
-                            </span>
-                            <button
-                              type="button"
-                              data-mail-menu
-                              className={`flex size-7 items-center justify-center rounded-full text-deep/55 hover:bg-deep/8 hover:text-deep ${
-                                menuOpen
-                                  ? "bg-deep/8 text-deep"
-                                  : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-                              }`}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                setMenuKey((prev) => (prev === key ? null : key));
-                              }}
-                              aria-label="Message options"
-                              aria-expanded={menuOpen}
-                            >
-                              <MoreVertical className="size-4" />
-                            </button>
-
-                            {menuOpen ? (
-                              <div
-                                data-mail-menu
-                                className="absolute right-0 top-8 z-30 w-44 overflow-hidden rounded-2xl border border-deep/12 bg-ivory py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_18px_40px_-14px_rgba(8,21,15,0.2)]"
-                                onClick={(event) => event.stopPropagation()}
-                              >
-                                <button
-                                  type="button"
-                                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-deep hover:bg-cream"
-                                  onClick={() => {
-                                    setMenuKey(null);
-                                    void runBulk(unread ? "read" : "unread", [message]);
-                                  }}
-                                >
-                                  {unread ? (
-                                    <MailOpen className="size-3.5 text-deep/60" />
-                                  ) : (
-                                    <Mail className="size-3.5 text-deep/60" />
-                                  )}
-                                  {unread ? "Mark read" : "Mark unread"}
-                                </button>
-                                <button
-                                  type="button"
-                                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-deep hover:bg-cream"
-                                  onClick={() => {
-                                    setMenuKey(null);
-                                    void toggleStar(message);
-                                  }}
-                                >
-                                  <Star className="size-3.5 text-deep/60" />
-                                  {message.starred ? "Unstar" : "Star"}
-                                </button>
-                                {message.folder === "ARCHIVE" || message.folder === "TRASH" ? (
-                                  <button
-                                    type="button"
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-deep hover:bg-cream"
-                                    onClick={() => {
-                                      setMenuKey(null);
-                                      void runBulk("inbox", [message]);
-                                    }}
-                                  >
-                                    <Inbox className="size-3.5 text-deep/60" />
-                                    Move to inbox
-                                  </button>
-                                ) : message.folder !== "DRAFTS" ? (
-                                  <button
-                                    type="button"
-                                    className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-deep hover:bg-cream"
-                                    onClick={() => {
-                                      setMenuKey(null);
-                                      void runBulk("archive", [message]);
-                                    }}
-                                  >
-                                    <Archive className="size-3.5 text-deep/60" />
-                                    Archive
-                                  </button>
-                                ) : null}
-                                <button
-                                  type="button"
-                                  className="flex w-full items-center gap-2 px-3 py-2 text-left text-xs text-red-700 hover:bg-red-50"
-                                  onClick={() => {
-                                    setMenuKey(null);
-                                    void runBulk(folder === "trash" ? "delete" : "trash", [
-                                      message,
-                                    ]);
-                                  }}
-                                >
-                                  <Trash2 className="size-3.5" />
-                                  {folder === "trash" ? "Delete forever" : "Trash"}
-                                </button>
-                              </div>
-                            ) : null}
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                {nextCursor ? (
-                  <div className="flex justify-center py-5">
-                    <button
-                      type="button"
-                      disabled={loadingMore}
-                      onClick={() =>
-                        void loadMessages(mailbox, folder, search, { cursor: nextCursor })
-                      }
-                      className="rounded-full border border-deep/15 px-5 py-2 text-xs font-medium text-deep/75 transition hover:border-deep hover:text-deep disabled:opacity-50"
-                    >
-                      {loadingMore ? "Loading…" : "Load older messages"}
-                    </button>
-                  </div>
-                ) : null}
-              </>
-            )}
-          </section>
-
-          {reading ? (
-            <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-cream/65">
-              {loadingDetail || !detail ? (
-                <div className="space-y-4 p-6">
-                  <div className="h-7 w-2/3 animate-pulse rounded-lg bg-deep/10" />
-                  <div className="h-40 animate-pulse rounded-2xl bg-deep/6" />
-                </div>
-              ) : (
-                <>
-                  <div className="sticky top-0 z-10 flex flex-wrap items-center gap-1 border-b border-deep/10 bg-ivory/95 px-3 py-2 backdrop-blur-md">
-                    <button
-                      type="button"
-                      onClick={closeReading}
-                      className="rounded-full p-2 text-deep/70 hover:bg-deep/6 md:hidden"
-                      aria-label="Back to list"
-                    >
-                      <ArrowLeft className="size-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void runBulk("archive", [detail])}
-                      className="rounded-full p-2 text-deep/70 hover:bg-deep/6"
-                      title="Archive"
-                    >
-                      <Archive className="size-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void toggleStar(detail)}
-                      className="rounded-full p-2 text-deep/70 hover:bg-deep/6"
-                      title="Star"
-                    >
-                      <Star
-                        className={`size-4 ${detail.starred ? "fill-amber-500 text-amber-500" : ""}`}
-                      />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void toggleRead(detail)}
-                      className="rounded-full p-2 text-deep/70 hover:bg-deep/6"
-                      title={detail.readAt ? "Mark unread" : "Mark read"}
-                    >
-                      {detail.readAt ? <Mail className="size-4" /> : <MailOpen className="size-4" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!replyTarget) return;
-                        openCompose({
-                          to:
-                            replyTarget.direction === "INBOUND"
-                              ? replyTarget.fromAddress
-                              : replyTarget.toAddresses[0] || "",
-                          subject: replySubject(replyTarget.subject),
-                          replyToId: replyTarget.id,
-                        });
-                      }}
-                      className="rounded-full p-2 text-deep/70 hover:bg-deep/6"
-                      title="Reply"
-                    >
-                      <Reply className="size-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (replyTarget) openReplyAll(replyTarget);
-                      }}
-                      className="rounded-full p-2 text-deep/70 hover:bg-deep/6"
-                      title="Reply all"
-                    >
-                      <ReplyAll className="size-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (replyTarget) openForward(replyTarget);
-                      }}
-                      className="rounded-full p-2 text-deep/70 hover:bg-deep/6"
-                      title="Forward"
-                    >
-                      <Forward className="size-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void moveToTrash(detail)}
-                      className="rounded-full p-2 text-deep/70 hover:bg-red-50 hover:text-red-700"
-                      title={detail.folder === "TRASH" ? "Delete forever" : "Move to trash"}
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-
-                    {thread.length > 2 ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (expandedIds.size >= thread.length) {
-                            setExpandedIds(initialExpandedIds(thread));
-                          } else {
-                            setExpandedIds(new Set(thread.map((item) => item.id)));
-                          }
-                        }}
-                        className="rounded-full px-3 py-1 text-xs font-medium text-deep/75 hover:bg-deep/6"
-                      >
-                        {expandedIds.size >= thread.length ? "Collapse" : "Expand all"}
-                      </button>
-                    ) : null}
-
-                    <button
-                      type="button"
-                      onClick={closeReading}
-                      className="ml-auto rounded-full p-2 text-deep/65 hover:bg-deep/6"
-                      aria-label="Close conversation"
-                    >
-                      <X className="size-4" />
-                    </button>
-                  </div>
-
-                  <div className="px-4 py-6 sm:px-8">
-                    <div className="mb-5 flex flex-wrap items-baseline gap-2.5">
-                      <h2 className="font-display text-2xl text-deep sm:text-3xl">
-                        {conversationSubject || "(no subject)"}
-                      </h2>
-                      {thread.length > 1 ? (
-                        <span className="rounded-full bg-deep/8 px-2.5 py-0.5 text-xs font-medium text-deep/70">
-                          {thread.length} messages
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <div className="space-y-3">
-                      {thread.map((item, index) => {
-                        const expanded = expandedIds.has(item.id);
-                        const showHtml = htmlIds.has(item.id);
-                        const isLast = index === thread.length - 1;
-                        const isMine = item.direction === "OUTBOUND";
-                        const who = senderLabel(item, activeBox?.address);
-                        const bodyText =
-                          thread.length > 1 && item.textBody
-                            ? stripQuotedReply(item.textBody)
-                            : item.textBody || "";
-                        const avatarLetter = (isMine ? "V" : item.fromAddress[0] || "?").toUpperCase();
-
-                        if (!expanded) {
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              onClick={() => toggleExpanded(item.id)}
-                              className="flex w-full items-center gap-3 rounded-2xl border border-deep/10 bg-ivory px-4 py-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition hover:border-deep/25 hover:bg-white"
-                            >
-                              <div
-                                className={`flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
-                                  isMine ? "bg-deep text-cream" : "bg-tint text-deep"
-                                }`}
-                              >
-                                {avatarLetter}
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-baseline justify-between gap-2">
-                                  <p className="truncate text-sm font-medium text-deep">{who}</p>
-                                  <span className="shrink-0 text-[11px] text-deep/50">
-                                    {formatWhen(item.createdAt)}
-                                  </span>
-                                </div>
-                                <p className="truncate text-xs text-deep/55">
-                                  {bodyText.replace(/\s+/g, " ").slice(0, 100) || "(no preview)"}
-                                </p>
-                              </div>
-                              <ChevronDown className="size-4 shrink-0 text-deep/45" />
-                            </button>
-                          );
-                        }
-
-                        const parsedAttachments = parseMailAttachments(item.attachments);
-
-                        return (
-                          <article
-                            key={item.id}
-                            className={`rounded-2xl border px-4 py-4 sm:px-6 sm:py-5 ${
-                              isMine
-                                ? "border-sage/45 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_28px_-22px_rgba(11,44,33,0.16)]"
-                                : "border-deep/10 bg-ivory shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_10px_28px_-22px_rgba(11,44,33,0.14)]"
-                            }`}
-                          >
-                            <div className="flex items-start gap-3">
-                              <div
-                                className={`flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                                  isMine ? "bg-deep text-cream" : "bg-tint text-deep"
-                                }`}
-                              >
-                                {avatarLetter}
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-start justify-between gap-2">
-                                  <div className="min-w-0">
-                                    <p className="text-sm font-semibold text-deep">
-                                      {who}
-                                      {isMine ? (
-                                        <span className="ml-2 rounded-full bg-tint/70 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-deep uppercase">
-                                          Sent
-                                        </span>
-                                      ) : (
-                                        <span className="ml-2 font-normal text-deep/55">
-                                          &lt;{item.fromAddress}&gt;
-                                        </span>
-                                      )}
-                                    </p>
-                                    <p className="mt-0.5 text-xs text-deep/55">
-                                      to{" "}
-                                      {isMine
-                                        ? item.toAddresses.join(", ") || "(none)"
-                                        : activeBox?.address || item.toAddresses.join(", ")}
-                                    </p>
-                                  </div>
-                                  <div className="flex items-center gap-1">
-                                    <span className="pr-1 text-xs text-deep/50">
-                                      {formatFullWhen(item.createdAt)}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() => void toggleStar(item)}
-                                      className="rounded-full p-1.5 text-deep/45 hover:bg-deep/6"
-                                      aria-label={item.starred ? "Unstar" : "Star"}
-                                    >
-                                      <Star
-                                        className={`size-3.5 ${
-                                          item.starred ? "fill-amber-500 text-amber-500" : ""
-                                        }`}
-                                      />
-                                    </button>
-                                    {!isLast ? (
-                                      <button
-                                        type="button"
-                                        onClick={() => toggleExpanded(item.id)}
-                                        className="rounded-full p-1.5 text-deep/45 hover:bg-deep/6"
-                                        aria-label="Collapse"
-                                      >
-                                        <ChevronUp className="size-3.5" />
-                                      </button>
-                                    ) : null}
-                                  </div>
-                                </div>
-
-                                <div className="mt-4">
-                                  {item.htmlBody ? (
-                                    <button
-                                      type="button"
-                                      onClick={() => toggleHtml(item.id)}
-                                      className="mb-3 text-xs font-medium text-deep/70 underline underline-offset-4 hover:text-deep"
-                                    >
-                                      {showHtml ? "Show plain text" : "Show rich HTML"}
-                                    </button>
-                                  ) : null}
-                                  {showHtml && item.htmlBody ? (
-                                    <iframe
-                                      title={`Email HTML ${item.id}`}
-                                      sandbox=""
-                                      srcDoc={item.htmlBody}
-                                      className="min-h-[260px] w-full rounded-xl border border-deep/10 bg-white"
-                                    />
-                                  ) : (
-                                    <pre className="whitespace-pre-wrap font-sans text-[14.5px] leading-relaxed text-deep/90">
-                                      {bodyText || "(empty body)"}
-                                    </pre>
-                                  )}
-
-                                  {parsedAttachments.length > 0 ? (
-                                    <div className="mt-4">
-                                      <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-deep/60">
-                                        <Paperclip className="size-3.5" />
-                                        Attachments
-                                      </p>
-                                      <AttachmentList messageId={item.id} items={parsedAttachments} />
-                                    </div>
-                                  ) : null}
-                                </div>
-                              </div>
-                            </div>
-                          </article>
-                        );
-                      })}
-                    </div>
-
-                    {detail.folder !== "TRASH" ? (
-                      <form
-                        onSubmit={handleReply}
-                        className="mt-6 space-y-3 rounded-2xl border border-deep/12 bg-ivory p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_30px_-22px_rgba(11,44,33,0.16)]"
-                      >
-                        <div className="flex items-center gap-2 text-xs text-deep/60">
-                          <Reply className="size-3.5" />
-                          <span>
-                            Reply as <strong className="text-deep">{activeBox?.address}</strong> to{" "}
-                            {replyTarget
-                              ? displayName(
-                                  replyTarget.direction === "INBOUND"
-                                    ? replyTarget.fromAddress
-                                    : replyTarget.toAddresses[0] || "",
-                                )
-                              : ""}
-                          </span>
-                        </div>
-                        <textarea
-                          value={replyText}
-                          onChange={(e) => setReplyText(e.target.value)}
-                          rows={4}
-                          placeholder="Write your reply…"
-                          className="w-full rounded-xl border border-deep/14 bg-cream/45 px-4 py-3 text-sm text-deep outline-none transition focus:border-deep/38 focus:bg-white focus:shadow-[0_0_0_3px_rgba(11,44,33,0.06)]"
-                        />
-                        {replyFiles.length > 0 ? (
-                          <PendingFileList
-                            items={replyFiles}
-                            onRemove={(id) =>
-                              setReplyFiles((prev) => prev.filter((item) => item.id !== id))
-                            }
-                          />
-                        ) : null}
-                        <input
-                          ref={replyFileRef}
-                          type="file"
-                          multiple
-                          className="hidden"
-                          onChange={(event) => {
-                            const files = event.target.files;
-                            if (!files?.length) return;
-                            setReplyFiles((prev) => stagePendingFiles(files, prev));
-                            event.target.value = "";
-                          }}
-                        />
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="submit"
-                            disabled={sending || (!replyText.trim() && replyFiles.length === 0)}
-                            className="rounded-full border border-deep bg-deep px-5 py-2.5 text-xs font-medium tracking-[0.14em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_16px_-10px_rgba(11,44,33,0.4)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.97] disabled:opacity-45"
-                          >
-                            {sending ? "Sending…" : "Send reply"}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={replyFiles.length >= MAX_MAIL_ATTACHMENTS}
-                            onClick={() => replyFileRef.current?.click()}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-deep/12 bg-cream/55 px-3.5 py-2 text-xs font-medium text-deep/75 transition hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97] disabled:opacity-45"
-                          >
-                            <Paperclip className="size-3.5" />
-                            Attach
-                          </button>
-                        </div>
-                      </form>
-                    ) : null}
-                  </div>
-                </>
-              )}
-            </section>
-          ) : null}
+              <MailReader
+                reading={reading}
+                loadingDetail={loadingDetail}
+                detail={detail}
+                thread={thread}
+                conversationSubject={conversationSubject}
+                replyTarget={replyTarget}
+                folder={folder}
+                activeBox={activeBox}
+                counts={counts}
+                expandedIds={expandedIds}
+                htmlIds={htmlIds}
+                replyText={replyText}
+                replyFiles={replyFiles}
+                sending={sending}
+                replyFileRef={replyFileRef}
+                onClose={closeReading}
+                onCompose={() => openCompose()}
+                onRunBulk={(action, targets) => void runBulk(action, targets)}
+                onToggleStar={(item) => void toggleStar(item)}
+                onToggleRead={(item) => void toggleRead(item)}
+                onMoveToTrash={(item) => void moveToTrash(item)}
+                onReplyCompose={(item) =>
+                  openCompose({
+                    to:
+                      item.direction === "INBOUND"
+                        ? item.fromAddress
+                        : item.toAddresses[0] || "",
+                    subject: replySubject(item.subject),
+                    replyToId: item.id,
+                  })
+                }
+                onReplyAll={openReplyAll}
+                onForward={openForward}
+                onToggleExpanded={toggleExpanded}
+                onToggleAllExpanded={() => {
+                  if (expandedIds.size >= thread.length) {
+                    setExpandedIds(initialExpandedIds(thread));
+                  } else {
+                    setExpandedIds(new Set(thread.map((item) => item.id)));
+                  }
+                }}
+                onToggleHtml={toggleHtml}
+                onChangeReplyText={setReplyText}
+                onAddReplyFiles={(files) => setReplyFiles((prev) => stagePendingFiles(files, prev))}
+                onRemoveReplyFile={(id) =>
+                  setReplyFiles((prev) => prev.filter((item) => item.id !== id))
+                }
+                onSubmitReply={handleReply}
+              />
+            </>
+          )}
         </div>
       </div>
 
-      {composeOpen ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-end bg-deep/45 p-0 backdrop-blur-[2px] sm:p-4">
-          <form
-            onSubmit={(event) => handleSend(event, false)}
-            className="flex h-[min(92dvh,680px)] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-deep/14 bg-ivory shadow-[0_28px_68px_-16px_rgba(8,21,15,0.3)] sm:rounded-3xl"
-          >
-            <div className="flex items-center justify-between bg-deep px-4 py-3 text-cream">
-              <h3 className="text-xs font-medium tracking-[0.18em] uppercase">
-                {draftId ? "Draft" : forwardOfId ? "Forward" : replyToId ? "Reply" : "New Message"}
-              </h3>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setShowCcBcc((prev) => !prev)}
-                  className="rounded-full px-2.5 py-1 text-[11px] text-champagne hover:bg-cream/10"
-                >
-                  Cc/Bcc
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setComposeOpen(false)}
-                  className="rounded-full p-1 text-cream/70 hover:bg-cream/10 hover:text-cream"
-                  aria-label="Close composer"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
-            </div>
-
-            <p className="border-b border-deep/8 bg-cream/50 px-4 py-2 text-xs text-deep/65">
-              From <strong className="text-deep">{activeBox?.address}</strong>
-            </p>
-            <input
-              type="text"
-              value={composeTo}
-              onChange={(e) => setComposeTo(e.target.value)}
-              placeholder="To (comma-separated)"
-              className="border-b border-deep/8 bg-transparent px-4 py-3 text-sm text-deep outline-none placeholder:text-deep/40"
-            />
-            {showCcBcc ? (
-              <>
-                <input
-                  type="text"
-                  value={composeCc}
-                  onChange={(e) => setComposeCc(e.target.value)}
-                  placeholder="Cc"
-                  className="border-b border-deep/8 bg-transparent px-4 py-3 text-sm text-deep outline-none placeholder:text-deep/40"
-                />
-                <input
-                  type="text"
-                  value={composeBcc}
-                  onChange={(e) => setComposeBcc(e.target.value)}
-                  placeholder="Bcc"
-                  className="border-b border-deep/8 bg-transparent px-4 py-3 text-sm text-deep outline-none placeholder:text-deep/40"
-                />
-              </>
-            ) : null}
-            <input
-              value={composeSubject}
-              onChange={(e) => setComposeSubject(e.target.value)}
-              placeholder="Subject"
-              className="border-b border-deep/8 bg-transparent px-4 py-3 text-sm text-deep outline-none placeholder:text-deep/40"
-            />
-            <textarea
-              value={composeBody}
-              onChange={(e) => setComposeBody(e.target.value)}
-              placeholder="Write your message…"
-              className="min-h-0 flex-1 resize-none bg-transparent px-4 py-3 text-sm text-deep outline-none placeholder:text-deep/40"
-            />
-            {composeFiles.length > 0 ? (
-              <div className="border-t border-deep/8 px-4 py-3">
-                <PendingFileList
-                  items={composeFiles}
-                  onRemove={(id) =>
-                    setComposeFiles((prev) => prev.filter((item) => item.id !== id))
-                  }
-                />
-              </div>
-            ) : null}
-            <input
-              ref={composeFileRef}
-              type="file"
-              multiple
-              className="hidden"
-              onChange={(event) => {
-                const files = event.target.files;
-                if (!files?.length) return;
-                setComposeFiles((prev) => stagePendingFiles(files, prev));
-                event.target.value = "";
-              }}
-            />
-            <div className="flex items-center gap-2 border-t border-deep/10 bg-cream/55 px-4 py-3">
-              <button
-                type="submit"
-                disabled={sending}
-                className="rounded-full border border-deep bg-deep px-5 py-2.5 text-xs font-medium tracking-[0.16em] text-cream uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_16px_-10px_rgba(11,44,33,0.4)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-[0.5px] hover:bg-deep-hover active:translate-y-0 active:scale-[0.97] disabled:opacity-45"
-              >
-                {sending ? "Sending…" : "Send"}
-              </button>
-              <button
-                type="button"
-                disabled={composeFiles.length >= MAX_MAIL_ATTACHMENTS}
-                onClick={() => composeFileRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-full border border-deep/12 bg-ivory px-3.5 py-2 text-xs font-medium text-deep/75 transition hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97] disabled:opacity-45"
-              >
-                <Paperclip className="size-3.5" />
-                Attach (3.5MB max)
-              </button>
-              <button
-                type="button"
-                disabled={sending}
-                onClick={(event) => handleSend(event, true)}
-                className="ml-auto rounded-full border border-deep/12 bg-ivory px-3.5 py-2 text-xs font-medium text-deep/75 transition hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97] disabled:opacity-45"
-              >
-                Save draft
-              </button>
-            </div>
-          </form>
-        </div>
-      ) : null}
+      {/* Stationery compose modal */}
+      <MailCompose
+        open={composeOpen}
+        mailboxes={mailboxes}
+        activeMailbox={activeMailbox}
+        activeBox={activeBox}
+        onChangeMailbox={changeMailbox}
+        composeTo={composeTo}
+        composeCc={composeCc}
+        composeBcc={composeBcc}
+        showCcBcc={showCcBcc}
+        composeSubject={composeSubject}
+        composeBody={composeBody}
+        composeFiles={composeFiles}
+        draftId={draftId}
+        replyToId={replyToId}
+        forwardOfId={forwardOfId}
+        sending={sending}
+        fileInputRef={composeFileRef}
+        onChangeTo={setComposeTo}
+        onChangeCc={setComposeCc}
+        onChangeBcc={setComposeBcc}
+        onToggleCcBcc={() => setShowCcBcc((prev) => !prev)}
+        onChangeSubject={setComposeSubject}
+        onChangeBody={setComposeBody}
+        onAddFiles={(files) => setComposeFiles((prev) => stagePendingFiles(files, prev))}
+        onRemoveFile={(id) => setComposeFiles((prev) => prev.filter((item) => item.id !== id))}
+        onClose={() => setComposeOpen(false)}
+        onSend={handleSend}
+      />
     </div>
   );
 }
