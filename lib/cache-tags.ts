@@ -4,3 +4,7 @@ export const CACHE_TAGS = {
   categories: "categories",
   zones: "zones",
 } as const;
+
+export function productCacheTag(slug: string) {
+  return `product:${slug.slice(0, 240)}`;
+}
