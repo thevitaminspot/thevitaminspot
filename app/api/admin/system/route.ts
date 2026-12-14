@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdminApi } from "@/lib/admin-api";
-import { CACHE_TAGS } from "@/lib/cache-tags";
 import { tryPrisma } from "@/lib/db";
-import { invalidateCatalogCache } from "@/lib/redis";
 import { seedCatalog } from "@/lib/seed-catalog";
+import { revalidatePath } from "next/cache";
 
 export const instant = false;
 
@@ -62,16 +60,7 @@ export async function POST(request: Request) {
         );
       }
       const result = await seedCatalog(prisma);
-      await invalidateCatalogCache("products", "infusions", "zones", "categories");
-      revalidateTag(CACHE_TAGS.products, { expire: 0 });
-      revalidateTag(CACHE_TAGS.categories, { expire: 0 });
-      revalidateTag(CACHE_TAGS.infusions, { expire: 0 });
-      revalidateTag(CACHE_TAGS.zones, { expire: 0 });
-      revalidatePath("/");
       revalidatePath("/shop");
-      revalidatePath("/(site)/shop/[slug]", "page");
-      revalidatePath("/infusions");
-      revalidatePath("/checkout");
       revalidatePath("/admin");
       revalidatePath("/admin/products");
       revalidatePath("/admin/infusions");
