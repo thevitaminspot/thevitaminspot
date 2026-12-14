@@ -232,7 +232,7 @@ b {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -248,7 +248,7 @@ b {
 }
 
 .route-settle {
-  animation: route-settle 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: route-settle 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .animate-step-in {

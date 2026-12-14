@@ -117,7 +117,7 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
     <form
       id={formId}
       aria-busy={paystack.busy}
-      className="grid gap-8 lg:grid-cols-12 lg:items-start"
+      className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start"
       onSubmit={async (event) => {
         event.preventDefault();
         if (paystack.busy) return;
@@ -185,7 +185,7 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
       }}
     >
       {/* Left Column: Form Details */}
-      <div className="space-y-6 lg:col-span-7">
+      <div className="min-w-0 space-y-6 lg:col-span-7">
         {/* Step 1: Customer Info */}
         <section className={surfaceCard}>
           <div className="flex items-center gap-2.5">
@@ -209,6 +209,7 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
                 id="checkout-name"
                 name="name"
                 required
+                autoComplete="name"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
                 placeholder="e.g. Amina Bello"
@@ -216,8 +217,8 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
               />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="min-w-0">
                 <label className={formLabel} htmlFor="checkout-email">
                   Email address *
                 </label>
@@ -226,6 +227,7 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
                   name="email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   placeholder="amina@example.com"
@@ -233,14 +235,16 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
                 />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label className={formLabel} htmlFor="checkout-phone">
                   Phone number *
                 </label>
                 <input
                   id="checkout-phone"
                   name="phone"
+                  type="tel"
                   required
+                  autoComplete="tel"
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="0803 123 4567"
@@ -279,7 +283,7 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
                   role="radio"
                   aria-checked={active}
                   onClick={() => setFulfillment(option.id)}
-                  className={`flex-1 rounded-full px-3.5 py-2.5 text-center text-[11px] font-medium tracking-[0.12em] uppercase transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] ${
+                  className={`min-w-0 flex-1 rounded-full px-3 py-2.5 text-center text-[11px] font-medium tracking-[0.12em] uppercase transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] sm:px-3.5 ${
                     active
                       ? "bg-white text-deep shadow-[0_2px_8px_-2px_rgba(11,44,33,0.14)] ring-1 ring-deep/8"
                       : "text-deep/60 hover:text-deep"
@@ -317,6 +321,7 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
                   id="checkout-address"
                   name="addressLine1"
                   required
+                  autoComplete="street-address"
                   placeholder={
                     region === "abuja"
                       ? "e.g. 14 Danube Street, off IBB Way"
@@ -337,6 +342,7 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
                     id="checkout-city"
                     name="city"
                     required
+                    autoComplete="address-level2"
                     key={region}
                     placeholder={
                       region === "nigeria"
@@ -381,7 +387,7 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
       </div>
 
       {/* Right Column: Order Summary & Payment Button */}
-      <div className="lg:sticky lg:top-24 lg:col-span-5">
+      <div className="min-w-0 lg:sticky lg:top-24 lg:col-span-5">
         <div className={surfaceCard}>
           <h2 className="font-display text-2xl text-deep">Order Summary</h2>
 
@@ -410,7 +416,7 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
                   </p>
                 </div>
 
-                <p className="text-xs font-semibold text-deep">
+                <p className="shrink-0 text-xs font-semibold tabular-nums text-deep">
                   {formatNaira(item.price * item.quantity)}
                 </p>
               </div>
@@ -419,28 +425,32 @@ export function CheckoutForm({ zones }: { zones: CatalogZone[] }) {
 
           {/* Pricing calculations */}
           <dl className="mt-6 space-y-3 border-t border-deep/10 pt-5 text-xs text-deep/70">
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-4">
               <dt>Subtotal</dt>
-              <dd className="font-medium text-deep">{formatNaira(subtotal)}</dd>
+              <dd className="shrink-0 font-medium tabular-nums text-deep">
+                {formatNaira(subtotal)}
+              </dd>
             </div>
-            <div className="flex justify-between">
-              <dt>
+            <div className="flex justify-between gap-4">
+              <dt className="min-w-0">
                 {fulfillment === "DELIVERY"
                   ? `Delivery (${selectedZone?.name ?? "Abuja"})`
                   : "Lounge Pickup"}
               </dt>
-              <dd className="font-medium text-deep">
+              <dd className="shrink-0 font-medium tabular-nums text-deep">
                 {deliveryFee === 0 ? "Complimentary" : formatNaira(deliveryFee)}
               </dd>
             </div>
           </dl>
 
-          <div className="mt-6 flex items-baseline justify-between border-t border-deep/10 pt-4">
-            <div>
+          <div className="mt-6 flex items-baseline justify-between gap-3 border-t border-deep/10 pt-4">
+            <div className="min-w-0">
               <span className="text-sm font-semibold text-deep">Grand Total</span>
               <p className="text-[10px] text-deep/50">Includes all applicable fees</p>
             </div>
-            <span className="font-display text-3xl text-deep">{formatNaira(grandTotal)}</span>
+            <span className="font-display shrink-0 text-2xl tabular-nums text-deep sm:text-3xl">
+              {formatNaira(grandTotal)}
+            </span>
           </div>
 
           <button
@@ -526,9 +536,11 @@ function ClerkAccountStatus({
   if (isSignedIn && user) {
     return (
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sage/15 px-3.5 py-2.5 text-xs text-deep">
-        <span className="flex items-center gap-1.5 font-medium">
-          <span className="size-2 rounded-full bg-sage" />
-          Signed in as {user.primaryEmailAddress?.emailAddress}
+        <span className="flex min-w-0 items-center gap-1.5 font-medium">
+          <span className="size-2 shrink-0 rounded-full bg-sage" />
+          <span className="min-w-0 break-all">
+            Signed in as {user.primaryEmailAddress?.emailAddress}
+          </span>
         </span>
         <span className="text-deep/70">Order will be linked to your account</span>
       </div>

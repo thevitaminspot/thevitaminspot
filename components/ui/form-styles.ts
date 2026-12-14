@@ -4,7 +4,7 @@
 export const interactiveControl = "cursor-pointer disabled:cursor-not-allowed";
 
 const controlBase =
-  "w-full border border-deep/14 text-sm text-deep placeholder:text-deep/45 transition-all duration-200 focus:border-deep/38 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
+  "w-full scroll-mt-24 border border-deep/14 text-base sm:text-sm text-deep placeholder:text-deep/45 transition-all duration-200 focus:border-deep/38 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60";
 
 /** Customer-facing labels (checkout, contact, booking). */
 export const formLabel = "block text-xs font-medium text-deep/75";

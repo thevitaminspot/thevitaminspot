@@ -60,7 +60,7 @@ export function DeliveryAreaPicker({
       <div>
         <p className={formLabel}>Where should we send it?</p>
         <div
-          className="mt-2 flex rounded-full border border-deep/12 bg-cream/65 p-1"
+          className="mt-2 grid grid-cols-1 gap-1 rounded-2xl border border-deep/12 bg-cream/65 p-1 sm:grid-cols-3 sm:rounded-full"
           role="radiogroup"
           aria-label="Delivery destination"
         >
@@ -82,19 +82,19 @@ export function DeliveryAreaPicker({
                 aria-checked={active}
                 disabled={!available}
                 onClick={() => onRegionChange(option.id)}
-                className={`min-w-0 flex-1 rounded-full px-2.5 py-2 text-center transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${interactiveControl} ${
+                className={`flex min-h-11 min-w-0 items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 sm:block sm:min-h-0 sm:rounded-full sm:px-2.5 sm:py-2 sm:text-center ${interactiveControl} ${
                   active
                     ? "bg-white text-deep shadow-[0_2px_8px_-2px_rgba(11,44,33,0.14)] ring-1 ring-deep/8"
                     : "text-deep/60 hover:text-deep"
                 }`}
               >
-                <span className="block text-[11px] font-medium tracking-[0.08em] uppercase">
+                <span className="block truncate text-[11px] font-medium tracking-[0.08em] uppercase">
                   {option.label}
                 </span>
                 {fee ? (
                   <span
-                    className={`mt-0.5 block text-[10px] tabular-nums ${
-                      active ? "text-deep/50" : "text-deep/35"
+                    className={`block shrink-0 text-[11px] tabular-nums sm:mt-0.5 sm:text-[10px] ${
+                      active ? "text-deep/60 sm:text-deep/50" : "text-deep/45 sm:text-deep/35"
                     }`}
                   >
                     {fee}
@@ -134,7 +134,7 @@ export function DeliveryAreaPicker({
                 placeholder="Search Jabi, Gwarinpa…"
                 autoComplete="off"
                 spellCheck={false}
-                className="w-full appearance-none bg-transparent py-3 pr-10 pl-10 text-sm text-deep placeholder:text-deep/35 outline-none [&::-webkit-search-cancel-button]:appearance-none"
+                className="w-full appearance-none bg-transparent py-3 pr-10 pl-10 text-base text-deep placeholder:text-deep/35 outline-none sm:text-sm [&::-webkit-search-cancel-button]:appearance-none"
               />
               {query ? (
                 <button
