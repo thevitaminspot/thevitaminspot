@@ -7,7 +7,7 @@ import {
   relatedProducts,
   type CatalogProduct,
 } from "@/lib/catalog";
-import { CACHE_TAGS } from "@/lib/cache-tags";
+import { CACHE_TAGS, productCacheTag } from "@/lib/cache-tags";
 import { tryPrisma } from "@/lib/db";
 import { REDIS_KEYS, redisGet, redisSet } from "@/lib/redis";
 
@@ -323,9 +323,49 @@ export async function listCategories() {
   }
 }
 
+async function fetchActiveProductBySlug(
+  slug: string,
+): Promise<{ data: CatalogProduct | null; fallback: boolean }> {
+  const prisma = await tryPrisma();
+  if (!prisma) {
+    return { data: products.find((product) => product.slug === slug) ?? null, fallback: false };
+  }
+
+  try {
+    const row = await prisma.product.findFirst({
+      where: { slug, isActive: true },
+      include: { images: { orderBy: { position: "asc" } }, category: true },
+    });
+    return { data: row ? mapProduct(row) : null, fallback: false };
+  } catch {
+    const stale = await redisGet<CatalogProduct[]>(REDIS_KEYS.productsStale);
+    const fromStale = stale?.find((product) => product.slug === slug);
+    if (fromStale) {
+      console.warn(`[data:product:${slug}] Neon unreachable; serving Redis snapshot.`);
+      return { data: fromStale, fallback: true };
+    }
+    console.warn(`[data:product:${slug}] Neon unreachable; using static fallback catalog.`);
+    return { data: products.find((product) => product.slug === slug) ?? null, fallback: true };
+  }
+}
+
+export async function findProductBySlug(slug: string): Promise<CatalogProduct | null> {
+  "use cache";
+  cacheTag(CACHE_TAGS.products, productCacheTag(slug));
+  const result = await fetchActiveProductBySlug(slug);
+  if (!result.data || result.fallback) {
+    cacheLife(FALLBACK_CACHE_LIFE);
+  } else {
+    cacheLife("hours");
+  }
+  return result.data;
+}
+
 export async function findProduct(slug: string) {
   const all = await listProducts();
-  return all.find((product) => product.slug === slug);
+  const fromList = all.find((product) => product.slug === slug);
+  if (fromList) return fromList;
+  return (await findProductBySlug(slug)) ?? undefined;
 }
 
 export async function findInfusion(slug: string) {
