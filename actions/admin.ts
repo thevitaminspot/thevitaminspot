@@ -1,7 +1,8 @@
 "use server";
 
-import { revalidatePath, updateTag } from "next/cache";
-import { CACHE_TAGS, productCacheTag } from "@/lib/cache-tags";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { after } from "next/server";
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { canTransitionOrder } from "@/lib/admin-orders";
 import { getAdminProfile } from "@/lib/auth";
 import { PRODUCT_MAX_IMAGES, categories } from "@/lib/catalog";
@@ -28,15 +29,12 @@ function slugify(value: string) {
   return slug || "item";
 }
 
-async function refreshShop(slug?: string) {
-  // Clear Redis before invalidating Next.js caches so immediate re-reads never repopulate stale Redis data.
-  await invalidateCatalogCache("products", "categories");
-  updateTag(CACHE_TAGS.products);
-  updateTag(CACHE_TAGS.categories);
-  if (slug) updateTag(productCacheTag(slug));
+function refreshShop(slug?: string) {
+  after(() => invalidateCatalogCache("products", "categories"));
+  revalidateTag(CACHE_TAGS.products, "max");
+  revalidateTag(CACHE_TAGS.categories, "max");
   revalidatePath("/");
   revalidatePath("/shop");
-  revalidatePath("/(site)/shop/[slug]", "page");
   revalidatePath("/admin");
   revalidatePath("/admin/products");
   revalidatePath("/admin/infusions");
@@ -46,18 +44,17 @@ async function refreshShop(slug?: string) {
   if (slug) revalidatePath(`/shop/${slug}`);
 }
 
-async function refreshInfusions() {
-  await invalidateCatalogCache("infusions");
-  updateTag(CACHE_TAGS.infusions);
-  revalidatePath("/");
+function refreshInfusions() {
+  after(() => invalidateCatalogCache("infusions"));
+  revalidateTag(CACHE_TAGS.infusions, "max");
   revalidatePath("/infusions");
   revalidatePath("/admin/infusions");
   revalidatePath("/book");
 }
 
-async function refreshZones() {
-  await invalidateCatalogCache("zones");
-  updateTag(CACHE_TAGS.zones);
+function refreshZones() {
+  after(() => invalidateCatalogCache("zones"));
+  revalidateTag(CACHE_TAGS.zones, "max");
   revalidatePath("/admin/zones");
   revalidatePath("/checkout");
 }
@@ -93,7 +90,7 @@ export async function seedCatalogue() {
   const prisma = await database();
   if ("error" in prisma) return prisma;
   const result = await seedCatalog(prisma);
-  await refreshShop();
+  refreshShop();
   revalidatePath("/admin/appointments");
   return { ok: true as const, created: result.created };
 }
@@ -170,7 +167,7 @@ export async function updateProduct(input: {
       },
     },
   });
-  await refreshShop(existing.slug);
+  refreshShop(existing.slug);
   return { ok: true as const };
 }
 
@@ -250,7 +247,7 @@ export async function createProduct(input: {
       },
     },
   });
-  await refreshShop(slug);
+  refreshShop();
   return { ok: true as const };
 }
 
@@ -260,12 +257,11 @@ export async function updateProductStock(id: string, newStock: number) {
   if (!Number.isInteger(newStock) || newStock < 0) {
     return { error: "Stock must be a positive integer." };
   }
-  const updated = await prisma.product.update({
+  await prisma.product.update({
     where: { id },
     data: { stock: newStock },
-    select: { slug: true },
   });
-  await refreshShop(updated.slug);
+  refreshShop();
   return { ok: true as const };
 }
 
@@ -278,7 +274,7 @@ export async function toggleProductActive(id: string) {
     where: { id },
     data: { isActive: !existing.isActive },
   });
-  await refreshShop(existing.slug);
+  refreshShop(existing.slug);
   return { ok: true as const, isActive: !existing.isActive };
 }
 
@@ -291,11 +287,11 @@ export async function deleteProduct(id: string) {
   if (sold > 0) {
     // Keep the row for order history — hide it from the shop instead of hard-deleting.
     await prisma.product.update({ where: { id }, data: { isActive: false, stock: 0 } });
-    await refreshShop(existing.slug);
+    refreshShop(existing.slug);
     return { ok: true as const, hidden: true as const };
   }
   await prisma.product.delete({ where: { id } });
-  await refreshShop(existing.slug);
+  refreshShop(existing.slug);
   return { ok: true as const, hidden: false as const };
 }
 
@@ -346,7 +342,7 @@ export async function updateInfusion(input: InfusionInput & { id: string }) {
   const existing = await prisma.infusionService.findUnique({ where: { id: input.id } });
   if (!existing) return { error: "Infusion not found." };
   await prisma.infusionService.update({ where: { id: input.id }, data: fields });
-  await refreshInfusions();
+  refreshInfusions();
   return { ok: true as const };
 }
 
@@ -359,7 +355,7 @@ export async function createInfusion(input: InfusionInput) {
   await prisma.infusionService.create({
     data: { ...fields, slug, isActive: true },
   });
-  await refreshInfusions();
+  refreshInfusions();
   return { ok: true as const };
 }
 
@@ -372,7 +368,7 @@ export async function toggleInfusionActive(id: string) {
     where: { id },
     data: { isActive: !existing.isActive },
   });
-  await refreshInfusions();
+  refreshInfusions();
   return { ok: true as const, isActive: !existing.isActive };
 }
 
@@ -386,14 +382,14 @@ export async function deleteInfusion(id: string) {
   });
   if (booked > 0) {
     await prisma.infusionService.update({ where: { id }, data: { isActive: false } });
-    await refreshInfusions();
+    refreshInfusions();
     return { ok: true as const, mode: "hidden" as const, bookings: booked };
   }
   await prisma.appointment.deleteMany({
     where: { serviceId: id, OR: [{ payment: null }, { payment: { status: { not: "PAID" } } }] },
   });
   await prisma.infusionService.delete({ where: { id } });
-  await refreshInfusions();
+  refreshInfusions();
   return { ok: true as const, mode: "deleted" as const };
 }
 
@@ -451,9 +447,6 @@ export async function updateOrderStatus(id: string, status: OrderStatus) {
     trackUrl: `${site.url}/orders/${order.accessToken}`,
     fulfillment: order.fulfillment,
   }).catch(() => undefined);
-  if (restoreStock) {
-    await refreshShop();
-  }
   revalidatePath("/admin/orders");
   revalidatePath("/admin/orders/detail");
   return { ok: true as const };
@@ -663,7 +656,7 @@ export async function updateZone(input: { id: string; feeNaira: number; eta: str
       isActive: input.isActive,
     },
   });
-  await refreshZones();
+  refreshZones();
   return { ok: true as const };
 }
 
@@ -688,7 +681,7 @@ export async function createZone(input: { name: string; feeNaira: number; eta: s
       isActive: input.isActive,
     },
   });
-  await refreshZones();
+  refreshZones();
   return { ok: true as const };
 }
 
@@ -701,6 +694,6 @@ export async function deleteZone(id: string) {
   } else {
     await prisma.deliveryZone.delete({ where: { id } });
   }
-  await refreshZones();
+  refreshZones();
   return { ok: true as const };
 }
