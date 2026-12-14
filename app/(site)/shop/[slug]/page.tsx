@@ -5,7 +5,7 @@ import { AddToBag } from "@/components/shop/add-to-bag";
 import { ProductGallery } from "@/components/shop/product-gallery";
 import { formatNaira } from "@/lib/money";
 import { products } from "@/lib/catalog";
-import { findProduct, listProducts } from "@/lib/data";
+import { findProduct, findProductBySlug, listProducts } from "@/lib/data";
 import { pageShell, pageWide } from "@/components/ui/layout-styles";
 
 export async function generateStaticParams() {
@@ -42,7 +42,8 @@ function DetailSection({
 export default async function ProductPage({ params }: PageProps<"/shop/[slug]">) {
   const { slug } = await params;
   const allProducts = await listProducts();
-  const product = allProducts.find((item) => item.slug === slug);
+  const product =
+    allProducts.find((item) => item.slug === slug) ?? (await findProductBySlug(slug));
   if (!product) notFound();
   const related = allProducts.filter((item) => item.slug !== slug).slice(0, 3);
   const hasDiscount = Boolean(
