@@ -2,9 +2,12 @@ import { handleSchedule } from "@vercel/schedules";
 import { formatLagosLong } from "@/lib/datetime";
 import { tryPrisma } from "@/lib/db";
 import {
+  emailCallout,
   emailDetailsCard,
+  emailFirstName,
   emailParagraph,
   escapeHtml,
+  renderCustomerEmail,
   sendMail,
 } from "@/lib/email";
 import { invalidateAvailabilityCache, redisAcquireOnce } from "@/lib/redis";
@@ -47,20 +50,29 @@ export const POST = handleSchedule(async (metadata) => {
     const manageUrl = `${site.url}/appointments/${appointment.accessToken}`;
     const result = await sendMail({
       to: appointment.email,
-      subject: `Reminder: ${appointment.service.name} tomorrow at ${site.name}`,
-      html: `${emailParagraph(
-        `Hi <strong>${escapeHtml(appointment.name)}</strong>, looking forward to welcoming you to ${escapeHtml(site.name)} tomorrow.`,
-      )}${emailDetailsCard([
-        { label: "Session", value: escapeHtml(appointment.service.name) },
-        { label: "When", value: escapeHtml(whenLabel) },
-        { label: "Duration", value: `${appointment.service.durationMin} minutes` },
-        {
-          label: "Location",
-          value: escapeHtml(`${site.address.line1}, ${site.address.area}, ${site.address.city}`),
-        },
-      ])}${emailParagraph(
-        `Need to reschedule? <a href="${escapeHtml(manageUrl)}">Manage your booking online</a>.`,
-      )}`,
+      subject: `Reminder: ${appointment.service.name} tomorrow · ${site.name}`,
+      html: renderCustomerEmail({
+        eyebrow: `Hi ${emailFirstName(appointment.name)},`,
+        badge: "Appointment reminder",
+        badgeTone: "default",
+        headline: "See you tomorrow",
+        subtitle: appointment.service.name,
+        body: `${emailParagraph(
+          `We’re looking forward to welcoming you to ${escapeHtml(site.name)} tomorrow for your <strong>${escapeHtml(appointment.service.name)}</strong> session.`,
+        )}${emailDetailsCard([
+          { label: "Session", value: `<strong>${escapeHtml(appointment.service.name)}</strong>` },
+          { label: "When", value: escapeHtml(whenLabel) },
+          { label: "Duration", value: `${appointment.service.durationMin} minutes` },
+          {
+            label: "Location",
+            value: escapeHtml(`${site.address.line1}, ${site.address.area}, ${site.address.city}`),
+          },
+        ])}${emailCallout(
+          "Please arrive a few minutes early. Let us know ahead of time if you need to reschedule or have any allergies or medical updates.",
+          "neutral",
+        )}`,
+        cta: { label: "Manage booking", href: manageUrl },
+      }),
     });
 
     if (result.ok) {

@@ -4,7 +4,15 @@ import { headers } from "next/headers";
 import { assertHumanRequest } from "@/lib/bot-guard";
 import { contactSchema, newsletterSchema } from "@/lib/env";
 import { tryPrisma } from "@/lib/db";
-import { escapeHtml, sendMail } from "@/lib/email";
+import {
+  emailDetailsCard,
+  emailLink,
+  emailParagraph,
+  emailQuote,
+  escapeHtml,
+  renderAdminEmail,
+  sendMail,
+} from "@/lib/email";
 import { limitByIpAndEmail, rateLimitMessage } from "@/lib/rate-limit";
 import { site } from "@/lib/site";
 
@@ -33,10 +41,28 @@ export async function submitContact(input: unknown) {
     await prisma.contactMessage.create({ data: parsed.data });
   }
 
+  const contactRows = [
+    { label: "From", value: `<strong>${escapeHtml(parsed.data.name)}</strong>` },
+    {
+      label: "Email",
+      value: emailLink(`mailto:${parsed.data.email}`, parsed.data.email),
+    },
+  ];
+  if (parsed.data.phone) {
+    contactRows.push({ label: "Phone", value: escapeHtml(parsed.data.phone) });
+  }
+
   await sendMail({
     to: site.email,
-    subject: `Lounge note from ${parsed.data.name}`,
-    html: `<p>${escapeHtml(parsed.data.message)}</p><p>${escapeHtml(parsed.data.email)} · ${escapeHtml(parsed.data.phone ?? "")}</p>`,
+    replyTo: parsed.data.email,
+    subject: `Lounge message from ${parsed.data.name}`,
+    html: renderAdminEmail({
+      badge: "New message",
+      headline: "New contact message",
+      subtitle: `From ${parsed.data.name}`,
+      body: `${emailParagraph("A guest sent a note from the website contact form. Reply directly to respond.")}${emailQuote(parsed.data.message)}${emailDetailsCard(contactRows)}`,
+      cta: { label: "Open messages", href: `${site.url}/admin/messages` },
+    }),
   });
 
   return { ok: true };
@@ -68,8 +94,16 @@ export async function subscribeNotes(email: string) {
 
   await sendMail({
     to: site.email,
-    subject: "Footer note request",
-    html: `<p>${escapeHtml(parsed.data.email)} asked to hear from The Vitamin Spot.</p>`,
+    replyTo: parsed.data.email,
+    subject: "New newsletter signup",
+    html: renderAdminEmail({
+      badge: "Notes list",
+      headline: "New newsletter signup",
+      body: `${emailParagraph("Someone asked to hear from The Vitamin Spot via the footer signup.")}${emailDetailsCard([
+        { label: "Email", value: emailLink(`mailto:${parsed.data.email}`, parsed.data.email) },
+      ])}`,
+      cta: { label: "Open messages", href: `${site.url}/admin/messages` },
+    }),
   });
 
   return { ok: true };

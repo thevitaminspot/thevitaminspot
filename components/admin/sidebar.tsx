@@ -111,22 +111,19 @@ function NavItem({
       <Link
         href={link.href}
         onClick={onNavigate}
-        className={`group flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
+        className={`group flex cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition ${
           active
-            ? "bg-cream/12 font-medium text-cream shadow-[inset_0_0_0_1px_rgba(244,239,228,0.12)]"
-            : "text-cream/60 hover:bg-cream/[0.06] hover:text-cream/90"
+            ? "bg-ivory font-medium text-deep shadow-[0_2px_10px_-4px_rgba(8,21,15,0.35)]"
+            : "text-cream/65 hover:bg-cream/[0.08] hover:text-cream"
         }`}
       >
         <Icon
           className={`size-4 shrink-0 ${
-            active ? "text-sage" : "text-cream/40 group-hover:text-cream/70"
+            active ? "text-deep" : "text-cream/45 group-hover:text-cream/80"
           }`}
           aria-hidden
         />
         <span>{link.label}</span>
-        {active ? (
-          <span className="ml-auto size-1.5 rounded-full bg-sage" aria-hidden />
-        ) : null}
       </Link>
     </li>
   );
@@ -195,14 +192,14 @@ function SidebarFooter({
 }) {
   const helpActive = isActive(pathname, "/admin/help");
   return (
-    <div className="mt-auto shrink-0 space-y-2 border-t border-cream/15 px-4 py-4">
+    <div className="mt-auto shrink-0 space-y-2 border-t border-cream/12 px-4 py-4">
       <Link
         href="/admin/help"
         onClick={onNavigate}
-        className={`flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
+        className={`flex cursor-pointer items-center gap-3 rounded-full px-4 py-2.5 text-sm transition ${
           helpActive
-            ? "bg-cream/12 font-medium text-cream"
-            : "border border-cream/20 text-cream/80 hover:border-cream/40 hover:text-cream"
+            ? "bg-ivory font-medium text-deep shadow-[0_2px_10px_-4px_rgba(8,21,15,0.35)]"
+            : "border border-cream/18 text-cream/80 hover:border-cream/38 hover:bg-cream/[0.05] hover:text-cream"
         }`}
       >
         <CircleHelp className="size-4 shrink-0" aria-hidden />
@@ -211,7 +208,7 @@ function SidebarFooter({
       <Link
         href="/shop"
         onClick={onNavigate}
-        className="flex cursor-pointer items-center justify-between rounded-xl border border-cream/20 px-3 py-2.5 text-sm text-cream/80 transition hover:border-cream/40 hover:text-cream"
+        className="flex cursor-pointer items-center justify-between rounded-full border border-cream/18 px-4 py-2.5 text-sm text-cream/80 transition hover:border-cream/38 hover:bg-cream/[0.05] hover:text-cream"
       >
         View shop
         <span aria-hidden>→</span>
@@ -223,7 +220,7 @@ function SidebarFooter({
 function SidebarBrand() {
   return (
     <Link href="/admin" className="flex items-center gap-3 px-5 py-6">
-      <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-cream/10 ring-1 ring-cream/15">
+      <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cream/10 ring-1 ring-cream/18">
         <Image
           src={brand.mark.src}
           alt=""
@@ -234,7 +231,7 @@ function SidebarBrand() {
       </span>
       <span className="min-w-0">
         <BrandWordmark className="block text-xl leading-tight text-cream" />
-        <span className="mt-0.5 block text-[10px] tracking-[0.2em] text-cream/40 uppercase">
+        <span className="mt-0.5 block text-[10px] tracking-[0.2em] text-cream/45 uppercase">
           Admin
         </span>
       </span>
@@ -317,17 +314,22 @@ export function AdminMobileBar({
         <Menu className="size-4" aria-hidden />
         Menu
       </button>
-      <div className="min-w-0 flex-1 truncate text-right text-[11px] tracking-[0.12em] text-deep/50 uppercase">
+      <div className="min-w-0 flex-1 truncate text-right text-xs text-deep/50">
         {pageLabel ? (
           <>
-            {groupLabel ? `${groupLabel} · ` : null}
-            {pageLabel}
+            {groupLabel ? (
+              <>
+                <span>{groupLabel}</span>
+                <span className="mx-1.5 text-deep/25">/</span>
+              </>
+            ) : null}
+            <span className="font-medium text-deep">{pageLabel}</span>
           </>
         ) : null}
       </div>
       <Link
         href="/admin/help"
-        className="shrink-0 rounded-full border border-deep/12 bg-ivory px-3.5 py-2 text-[11px] font-medium tracking-[0.12em] text-deep/75 uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97]"
+        className="shrink-0 rounded-full border border-deep/12 bg-ivory px-3.5 py-1.5 text-xs font-medium text-deep/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97]"
       >
         Help
       </Link>
@@ -366,5 +368,5 @@ export function currentAdminPage(pathname: string) {
   if (isActive(pathname, helpPage.href, true)) return helpPage;
   const exact = adminNavLinks.find((link) => link.href === pathname);
   if (exact) return exact;
-  return adminNavLinks.find((link) => pathname.startsWith(`${link.href}/`));
+  return adminNavLinks.find((link) => !link.exact && pathname.startsWith(`${link.href}/`));
 }

@@ -12,6 +12,7 @@ import { formatLagosLong } from "@/lib/datetime";
 import { tryPrisma } from "@/lib/db";
 import {
   emailDetailsCard,
+  emailOrderSummaryCard,
   emailParagraph,
   escapeHtml,
   sendAdminMail,
@@ -53,11 +54,13 @@ export type PaystackVerifyResult =
 const DEFINITE_FAILURE = new Set(["failed", "reversed", "abandoned"]);
 const IN_FLIGHT = new Set(["ongoing", "pending", "processing", "queued"]);
 
+const paymentInclude = {
+  order: { include: { items: true, deliveryZone: true } },
+  appointment: { include: { service: true } },
+} as const;
+
 type PaymentWithRelations = Prisma.PaymentGetPayload<{
-  include: {
-    order: { include: { items: true } };
-    appointment: { include: { service: true } };
-  };
+  include: typeof paymentInclude;
 }>;
 
 async function notifyAdminPaymentAlert(
@@ -80,10 +83,7 @@ async function loadPaymentByReference(reference: string) {
   if (!prisma) return null;
   return prisma.payment.findUnique({
     where: { paystackReference: reference },
-    include: {
-      order: { include: { items: true } },
-      appointment: { include: { service: true } },
-    },
+    include: paymentInclude,
   });
 }
 
@@ -279,12 +279,30 @@ async function applySettlement(payment: PaymentWithRelations, outcome: "success"
   if (paid && payment.order && !orderCancelled) {
     const shouldNotify = await claimSettlementNotifications(payment.id);
     if (shouldNotify) {
+      const shippingAddress = [
+        payment.order.addressLine1,
+        payment.order.addressLine2,
+        payment.order.city,
+      ]
+        .filter(Boolean)
+        .join(", ");
+      const orderItems = payment.order.items.map((item) => ({
+        name: item.name,
+        quantity: item.quantity,
+        unitPrice: item.unitPrice,
+      }));
+
       const customerMail = await sendOrderUpdate({
         to: payment.order.email,
         name: payment.order.name,
         orderNumber: payment.order.orderNumber,
         status: "PAID",
         total: payment.order.total,
+        subtotal: payment.order.subtotal,
+        deliveryFee: payment.order.deliveryFee,
+        deliveryZone: payment.order.deliveryZone?.name ?? null,
+        shippingAddress: shippingAddress || null,
+        items: orderItems,
         trackUrl: `${site.url}/orders/${payment.order.accessToken}`,
         fulfillment: payment.order.fulfillment,
       });
@@ -292,14 +310,25 @@ async function applySettlement(payment: PaymentWithRelations, outcome: "success"
         console.error("[paystack:email] customer order confirmation failed", customerMail.error);
       }
 
+      const customerSummary = `${escapeHtml(payment.order.name)}<br>${escapeHtml(payment.order.email)}${payment.order.phone ? ` &middot; ${escapeHtml(payment.order.phone)}` : ""}`;
       const adminMail = await sendAdminMail({
         to: adminRecipientsExcluding(payment.order.email),
-        subject: `New order ${payment.order.orderNumber}`,
+        subject: `New order ${payment.order.orderNumber} · ${formatNaira(payment.order.total)}`,
+        badge: "New order",
         headline: "New paid order",
-        body: `${emailParagraph(`<strong>${escapeHtml(payment.order.name)}</strong> completed checkout.`)}${emailDetailsCard([
-          { label: "Order", value: escapeHtml(payment.order.orderNumber) },
-          { label: "Total", value: escapeHtml(formatNaira(payment.order.total)) },
-        ])}`,
+        subtitle: `${payment.order.orderNumber} · ${payment.order.fulfillment === "PICKUP" ? "Shop pickup" : "Delivery"}`,
+        body: `${emailParagraph(`<strong>${escapeHtml(payment.order.name)}</strong> completed payment via Paystack.`)}${emailOrderSummaryCard({
+          orderNumber: payment.order.orderNumber,
+          total: payment.order.total,
+          fulfillment: payment.order.fulfillment,
+          subtotal: payment.order.subtotal,
+          deliveryFee: payment.order.deliveryFee,
+          deliveryZone: payment.order.deliveryZone?.name ?? null,
+          shippingAddress: shippingAddress || null,
+          items: orderItems,
+          customerLine: customerSummary,
+          notes: payment.order.notes,
+        })}`,
         cta: {
           label: "Open order",
           href: `${site.url}/admin/orders/detail?id=${payment.order.id}`,
@@ -380,18 +409,12 @@ async function resolvePaymentForWebhook(data: PaystackWebhookCharge) {
   if (data.metadata.orderId) {
     payment = await prisma.payment.findFirst({
       where: { orderId: data.metadata.orderId, purpose: "ORDER" },
-      include: {
-        order: { include: { items: true } },
-        appointment: { include: { service: true } },
-      },
+      include: paymentInclude,
     });
   } else if (data.metadata.appointmentId) {
     payment = await prisma.payment.findFirst({
       where: { appointmentId: data.metadata.appointmentId, purpose: "APPOINTMENT_DEPOSIT" },
-      include: {
-        order: { include: { items: true } },
-        appointment: { include: { service: true } },
-      },
+      include: paymentInclude,
     });
   }
 

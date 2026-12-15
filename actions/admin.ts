@@ -404,7 +404,7 @@ export async function updateOrderStatus(id: string, status: OrderStatus) {
   if ("error" in prisma) return prisma;
   const current = await prisma.order.findUnique({
     where: { id },
-    include: { items: true },
+    include: { items: true, deliveryZone: true },
   });
   if (!current) return { error: "Order not found." };
   if (
@@ -444,12 +444,25 @@ export async function updateOrderStatus(id: string, status: OrderStatus) {
   if (!order) {
     return { error: "Order status already changed. Refresh and try again." };
   }
+  const shippingAddress = [order.addressLine1, order.addressLine2, order.city]
+    .filter(Boolean)
+    .join(", ");
+
   await sendOrderUpdate({
     to: order.email,
     name: order.name,
     orderNumber: order.orderNumber,
     status: order.status,
     total: order.total,
+    subtotal: order.subtotal,
+    deliveryFee: order.deliveryFee,
+    deliveryZone: current.deliveryZone?.name ?? null,
+    shippingAddress: shippingAddress || null,
+    items: current.items.map((item) => ({
+      name: item.name,
+      quantity: item.quantity,
+      unitPrice: item.unitPrice,
+    })),
     trackUrl: `${site.url}/orders/${order.accessToken}`,
     fulfillment: order.fulfillment,
   }).catch(() => undefined);

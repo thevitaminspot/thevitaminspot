@@ -38,9 +38,9 @@ export function AdminShell({
 
         <div className="hidden items-center justify-between gap-4 border-b border-deep/8 bg-ivory/80 px-10 py-3.5 backdrop-blur-md md:flex">
           {page ? (
-            <p className="text-[10px] tracking-[0.18em] text-deep/65 uppercase">
+            <p className="text-xs text-deep/45">
               {page.group}
-              <span className="mx-2 text-deep/35">/</span>
+              <span className="mx-2 text-deep/25">/</span>
               <span className="font-medium text-deep">{page.label}</span>
             </p>
           ) : (
@@ -49,7 +49,7 @@ export function AdminShell({
           {!onHelp ? (
             <Link
               href="/admin/help"
-              className="inline-flex items-center rounded-full border border-deep/14 bg-ivory px-3.5 py-1.5 text-[11px] font-medium tracking-[0.14em] text-deep/75 uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep/35 hover:bg-white hover:text-deep active:scale-[0.97]"
+              className="inline-flex items-center rounded-full border border-deep/12 bg-ivory px-4 py-1.5 text-xs font-medium text-deep/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97]"
             >
               Help
             </Link>

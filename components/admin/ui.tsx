@@ -65,7 +65,7 @@ export function AdminBackLink({ href, label }: { href: string; label: string }) 
   return (
     <Link
       href={href}
-      className="mb-6 inline-flex items-center gap-2 text-[11px] tracking-[0.12em] text-deep/50 uppercase transition hover:text-deep"
+      className="inline-flex items-center gap-1.5 rounded-full border border-deep/12 bg-ivory px-3.5 py-1.5 text-xs font-medium text-deep/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-deep/30 hover:bg-white hover:text-deep active:scale-[0.97]"
     >
       <ArrowLeft className="size-3.5" aria-hidden />
       {label}
